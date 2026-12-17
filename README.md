@@ -26,5 +26,5 @@ Ushbu platforma faqat **ta’lim va qonuniy xavfsizlikni o‘rganish** (Ethical 
 
 ---
 
-**Havola:** [https://pandaai5031.github.io/redCTF/](https://pandaai5031.github.io/redCTF/)  
+**Havola:** [https://pandaai5031.github.io/REDctf/](https://pandaai5031.github.io/REDctf/)  
 **Muallif:** Pandaai5031
