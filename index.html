@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberPath — Red Team Kiberxavfsizlik Akademiyasi</title>
+  <meta name="description" content="0 dan Pro darajagacha kiberxavfsizlik: interaktiv izometrik xarita, strelkali gidlar, Juice Shop uslubidagi qiyin CTFlar, Terminal Yomg‘iri o‘yini va Bonus CTF do‘koni." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #04060a;
+      --surface: rgba(11, 16, 28, 0.80);
+      --border: rgba(51, 65, 85, 0.55);
+      --neon-green: #22c55e;
+      --neon-red: #f43f5e;
+      --neon-amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: #f1f5f9;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+
+    /* Full-screen animated Matrix binary rain + Red Cyber Spider canvas */
+    #cyberBgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Dark glassmorphism cards */
+    .glass {
+      background: rgba(9, 13, 24, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(71, 85, 105, 0.42);
+    }
+    .glass-strong {
+      background: rgba(7, 10, 19, 0.90);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(71, 85, 105, 0.55);
+    }
+    .glow-red-text {
+      text-shadow: 0 0 18px rgba(244, 63, 94, 0.45);
+    }
+    .glow-green-text {
+      text-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+    }
+
+    .iso-node {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
+      cursor: pointer;
+    }
+    .iso-node:hover {
+      transform: translateY(-7px);
+      filter: drop-shadow(0 0 22px rgba(244, 63, 94, 0.35));
+    }
+    .iso-node:active { transform: translateY(-2px) scale(0.98); }
+
+    @keyframes pulseRing {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.07); }
+    }
+    .pulse-active { animation: pulseRing 2.1s ease-in-out infinite; transform-origin: center; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .float-icon { animation: floatSlow 3.2s ease-in-out infinite; }
+
+    @keyframes arrowBounce {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(4px, 0); }
+    }
+    .arrow-bounce { animation: arrowBounce 1.1s ease-in-out infinite; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .modal-enter { animation: fadeSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .shake { animation: shakeX 0.35s ease; }
+
+    .terminal-box {
+      background: #03060d;
+      color: #e2e8f0;
+      border: 1px solid rgba(34, 197, 94, 0.32);
+      border-radius: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65);
+    }
+
+    .arcade-wrap {
+      background: radial-gradient(circle at 50% 0%, rgba(244, 63, 94, 0.10) 0%, #03060d 65%);
+      border: 1px solid rgba(244, 63, 94, 0.32);
+      box-shadow: 0 28px 70px -24px rgba(244, 63, 94, 0.28);
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #070b14; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f43f5e; }
+  </style>
+</head>
+<body class="bg-[#04060a] text-slate-100 min-h-screen flex flex-col">
+
+  <!-- FULL-SCREEN ANIMATED BACKGROUND: NEON GREEN BINARY RAIN + HUNTING RED SPIDER -->
+  <canvas id="cyberBgCanvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle dark vignette so UI text stays razor-sharp -->
+  <div class="fixed inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(4,6,10,0.42)_0%,rgba(4,6,10,0.78)_100%)]" aria-hidden="true"></div>
+
+  <!-- Sticky Red-Team Navbar -->
+  <header class="sticky top-0 z-30 glass-strong border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Brand Logo -->
+      <button type="button" data-view="map" class="nav-brand flex items-center gap-2.5 min-w-0 text-left focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-red-900 border border-rose-400/40 text-white flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(244,63,94,0.4)]">
+          <i data-lucide="shield-alert" class="w-5 h-5"></i>
+        </div>
+        <div class="leading-tight min-w-0">
+          <div class="font-black text-white text-sm sm:text-base tracking-tight flex items-center gap-1.5">
+            CyberPath <span class="text-[9px] font-mono-code font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30">RED</span>
+          </div>
+          <div class="text-[10px] text-emerald-400/90 font-mono-code hidden md:block">root@academy:~# ./0_to_pro</div>
+        </div>
+      </button>
+
+      <!-- Main Navigation -->
+      <nav class="flex items-center gap-1 bg-slate-900/90 border border-slate-700/60 p-1 rounded-xl shrink-0" aria-label="Asosiy bo‘limlar">
+        <button type="button" data-view="map" class="nav-tab px-2.5 sm:px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+          <i data-lucide="map" class="w-3.5 h-3.5"></i>
+          <span>Xarita</span>
+        </button>
+        <button type="button" data-view="games" class="nav-tab px-2.5 sm:px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+          <i data-lucide="gamepad-2" class="w-3.5 h-3.5"></i>
+          <span>O‘yinlar</span>
+        </button>
+        <button type="button" data-view="shop" class="nav-tab px-2.5 sm:px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+          <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Bonus CTF</span>
+          <span class="sm:hidden">Do‘kon</span>
+        </button>
+      </nav>
+
+      <!-- Right Stats -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-bold font-mono-code" title="Sarflash mumkin bo‘lgan XP balans">
+          <i data-lucide="zap" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
+          <span id="xpBalance">0</span>
+          <span class="hidden sm:inline">XP</span>
+        </div>
+        <div class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-300 text-xs font-bold font-mono-code" title="Streak">
+          <i data-lucide="flame" class="w-3.5 h-3.5 text-rose-400"></i>
+          <span id="streakCount">1</span>
+        </div>
+        <div class="hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold font-mono-code" title="Yakunlangan asosiy bosqichlar">
+          <span id="doneCount">0/24</span>
+        </div>
+        <button id="spiderToggleBtn" type="button" class="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/15 border border-transparent hover:border-rose-500/30 transition" title="Orqa fondagi o‘rgimchak animatsiyasi">
+          <i data-lucide="bug" class="w-4 h-4"></i>
+        </button>
+        <button id="resetBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition" title="Progressni tiklash">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="h-[2px] bg-slate-900 w-full">
+      <div id="overallBar" class="h-full bg-gradient-to-r from-emerald-500 via-rose-500 to-amber-400 shadow-[0_0_12px_rgba(244,63,94,0.8)] transition-all duration-500" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: HERO + ISOMETRIC RED-TEAM MAP                                 -->
+  <!-- ===================================================================== -->
+  <section id="view-map" class="relative z-10 flex-1">
+    <!-- Hero Showcase Section -->
+    <div class="max-w-5xl mx-auto px-4 pt-8 pb-4">
+      <div class="glass rounded-3xl p-6 sm:p-8 border border-rose-500/20 shadow-[0_0_45px_rgba(0,0,0,0.65)] relative overflow-hidden">
+        <div class="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-rose-600/15 blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-24 -bottom-24 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+
+        <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-300 font-mono-code text-[11px] font-bold mb-3">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+              OFFENSIVE &amp; DEFENSIVE CYBER ACADEMY
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+              Noldan <span class="text-rose-500 glow-red-text">Red Team Pro</span> darajasigacha — amaliyot bilan!
+            </h1>
+            <p class="text-sm text-slate-300 mt-3 leading-relaxed">
+              Tayyor javoblarsiz <strong class="text-emerald-400">Nmap, Wireshark, Burp Suite, Metasploit</strong> darslari, strelkali interaktiv gidlar va har 5 bosqichdan keyin <strong class="text-amber-400">Juice-Shop uslubidagi qiyin Boss CTFlar</strong>.
+            </p>
+            <div class="mt-5 flex flex-wrap items-center gap-2.5">
+              <button type="button" id="heroStartBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white text-xs sm:text-sm font-extrabold shadow-[0_0_20px_rgba(244,63,94,0.35)] transition flex items-center gap-2">
+                <i data-lucide="crosshair" class="w-4 h-4"></i>
+                Missiyani boshlash
+              </button>
+              <button type="button" id="heroGameBtn" class="px-4 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-bold transition flex items-center gap-2">
+                <i data-lucide="terminal" class="w-4 h-4"></i>
+                Terminal Yomg‘iri
+              </button>
+              <button type="button" id="heroShopBtn" class="px-4 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-amber-500/35 text-amber-300 text-xs sm:text-sm font-bold transition flex items-center gap-2">
+                <i data-lucide="trophy" class="w-4 h-4"></i>
+                Bonus CTF Do‘koni
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact Hero Telemetry Card -->
+          <div class="grid grid-cols-2 gap-2.5 shrink-0 lg:w-72">
+            <div class="p-3.5 rounded-2xl bg-slate-950/75 border border-slate-800">
+              <div class="text-[10px] font-mono-code text-slate-400 uppercase">Modullar</div>
+              <div class="text-xl font-black text-white mt-0.5">4 ta</div>
+              <div class="text-[10px] text-emerald-400 mt-0.5">20 dars • 4 Boss CTF</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-950/75 border border-slate-800">
+              <div class="text-[10px] font-mono-code text-slate-400 uppercase">O‘rgimchak</div>
+              <div id="spiderCaughtHud" class="text-xl font-black text-rose-400 mt-0.5 font-mono-code">0</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">ovlangan 0/1 bit</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-950/75 border border-slate-800">
+              <div class="text-[10px] font-mono-code text-slate-400 uppercase">Rejim</div>
+              <div class="text-sm font-extrabold text-amber-300 mt-1">Hardcore</div>
+              <div class="text-[10px] text-slate-400">3 jon • javobsiz</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-950/75 border border-slate-800">
+              <div class="text-[10px] font-mono-code text-slate-400 uppercase">Bonus Lab</div>
+              <div class="text-sm font-extrabold text-emerald-400 mt-1">5 ta CTF</div>
+              <div class="text-[10px] text-slate-400">XP bilan ochiladi</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Strip -->
+      <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <button type="button" data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-600 text-white shadow-[0_0_12px_rgba(244,63,94,0.4)] transition whitespace-nowrap">
+            Hammasi (24)
+          </button>
+          <button type="button" data-filter="ctf" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900/80 border border-slate-700 text-slate-300 hover:border-amber-500/50 hover:text-amber-300 transition whitespace-nowrap">
+            Boss CTF (4)
+          </button>
+          <button type="button" data-filter="tools" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900/80 border border-slate-700 text-slate-300 hover:border-emerald-500/50 hover:text-emerald-300 transition whitespace-nowrap">
+            Asboblar
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3 text-[11px] font-mono-code text-slate-400 shrink-0">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#22c55e]"></span> Faol</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span> Yopilgan</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]"></span> Boss CTF</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span> Qulflangan</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Zigzag Isometric Map -->
+    <main id="mapAnchor" class="max-w-3xl mx-auto px-4 pt-2 pb-20">
+      <div id="mapContainer" class="flex flex-col items-center"></div>
+    </main>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: TERMINAL YOMG'IRI (SLOWER, SMOOTHER, CYBER ARCADE)            -->
+  <!-- ===================================================================== -->
+  <section id="view-games" class="relative z-10 flex-1 hidden">
+    <div class="max-w-5xl mx-auto px-4 py-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 font-mono-code text-[11px] font-bold mb-2">
+            <i data-lucide="keyboard" class="w-3.5 h-3.5"></i> TERMINAL YOMG‘IRI • TYPING ARENA
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Buyruqlarni tez yozish o‘yini</h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
+            <code class="font-mono-code bg-slate-900 border border-slate-700 text-emerald-300 px-1.5 py-0.5 rounded">sudo nmap 192.168.1.1 -sV -p-</code>, <code class="font-mono-code bg-slate-900 border border-slate-700 text-emerald-300 px-1.5 py-0.5 rounded">ls -la</code>, <code class="font-mono-code bg-slate-900 border border-slate-700 text-emerald-300 px-1.5 py-0.5 rounded">pip install</code> kabi buyruqlar <strong class="text-emerald-400">qulay sekin tezlikda</strong> tushadi — qo‘lingizni terminalga o‘rgating!
+          </p>
+        </div>
+        <button type="button" id="soundToggleBtn" class="px-3.5 py-2 rounded-xl glass text-slate-200 text-xs font-semibold hover:border-emerald-500/40 flex items-center gap-1.5 shrink-0">
+          <i data-lucide="volume-2" class="w-4 h-4 text-emerald-400"></i>
+          <span>Ovoz: Yoqilgan</span>
+        </button>
+      </div>
+
+      <!-- HUD Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-4">
+        <div class="glass p-3 rounded-2xl">
+          <div class="text-[10px] font-mono-code uppercase text-slate-400">Hisob</div>
+          <div id="gameScore" class="text-xl font-black text-white font-mono-code">0</div>
+        </div>
+        <div class="glass p-3 rounded-2xl">
+          <div class="text-[10px] font-mono-code uppercase text-slate-400">Tezlik (WPM)</div>
+          <div id="gameWpm" class="text-xl font-black text-emerald-400 font-mono-code">0</div>
+        </div>
+        <div class="glass p-3 rounded-2xl">
+          <div class="text-[10px] font-mono-code uppercase text-slate-400">Kombo</div>
+          <div id="gameCombo" class="text-xl font-black text-amber-400 font-mono-code">x1</div>
+        </div>
+        <div class="glass p-3 rounded-2xl">
+          <div class="text-[10px] font-mono-code uppercase text-slate-400">Rekord</div>
+          <div id="gameHigh" class="text-xl font-black text-rose-400 font-mono-code">0</div>
+        </div>
+        <div class="glass p-3 rounded-2xl col-span-2 sm:col-span-1 flex flex-col justify-center">
+          <div class="text-[10px] font-mono-code uppercase text-slate-400 mb-1">Firewall Jon</div>
+          <div id="gameLives" class="flex items-center gap-1"></div>
+        </div>
+      </div>
+
+      <!-- Arcade Arena -->
+      <div class="arcade-wrap rounded-3xl overflow-hidden">
+        <div class="px-4 py-3 bg-slate-950/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-diff="easy" class="game-diff px-3 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 text-white">Boshlang‘ich (Sekin)</button>
+            <button type="button" data-diff="medium" class="game-diff px-3 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">O‘rta</button>
+            <button type="button" data-diff="pro" class="game-diff px-3 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Pro Hacker</button>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-[11px] font-mono-code text-slate-400">Aniqlik: <strong id="gameAcc" class="text-emerald-400">100%</strong></span>
+            <button type="button" id="gameStartBtn" class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition shadow-[0_0_12px_rgba(244,63,94,0.4)]">
+              Boshlash ▶
+            </button>
+          </div>
+        </div>
+
+        <div class="relative w-full h-[380px] sm:h-[420px]">
+          <canvas id="typingCanvas" class="w-full h-full block"></canvas>
+          <div id="gameOverlay" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-slate-950/78 backdrop-blur-[3px]">
+            <div class="w-16 h-16 rounded-2xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-center text-rose-400 mb-4 shadow-[0_0_24px_rgba(244,63,94,0.25)]">
+              <i data-lucide="terminal" class="w-8 h-8"></i>
+            </div>
+            <h2 id="gameOverlayTitle" class="text-2xl font-black text-white">Terminal Yomg‘iri</h2>
+            <p id="gameOverlaySub" class="text-xs sm:text-sm text-slate-300 max-w-md mt-2 leading-relaxed">
+              So‘zlar endi ancha <strong class="text-emerald-400">sekinroq</strong> tushadi — har bir buyruqni shoshmasdan, xatosiz yozib XP yig‘ing va Bonus CTFlarni oching!
+            </p>
+            <button type="button" id="gameOverlayStartBtn" class="mt-5 px-7 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm shadow-[0_0_20px_rgba(16,185,129,0.4)] transition">
+              O‘yinni boshlash ▶
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3.5 bg-[#03060d] border-t border-slate-800 flex items-center gap-2.5">
+          <span class="text-emerald-400 font-mono-code text-sm font-bold shrink-0">root@arena:~$</span>
+          <input id="gameTypingInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+            placeholder="O‘yin boshlanganda buyruqni shu yerga yozing..."
+            disabled
+            class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono-code text-emerald-300 placeholder:text-slate-600 focus:outline-none focus:border-rose-500 disabled:opacity-50" />
+          <button type="button" id="gameClearInputBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold shrink-0">
+            Tozalash
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-5 glass p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-300">
+        <span><strong class="text-amber-400">Mukofot:</strong> Har 100 ball uchun <strong>+10 XP</strong> beriladi.</span>
+        <button type="button" id="goShopFromGameBtn" class="font-bold text-rose-400 hover:text-rose-300 shrink-0">Bonus CTF Do‘koniga o‘tish →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: XP BONUS CTF STORE                                            -->
+  <!-- ===================================================================== -->
+  <section id="view-shop" class="relative z-10 flex-1 hidden">
+    <div class="max-w-6xl mx-auto px-4 py-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35 font-mono-code text-[11px] font-bold mb-2">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> XP BOZOR • PRO LABORATORIYALAR
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">Bonus CTF Do‘koni</h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
+            Yig‘gan XP ballaringizni <strong class="text-amber-300">qo‘shimcha Pro CTFlarni</strong> ochishga sarflang. Asosiy xaritadagi majburiy CTFlarni chetlab o‘tib bo‘lmaydi!
+          </p>
+        </div>
+        <div class="glass p-4 rounded-2xl border-amber-500/30 flex items-center gap-3 shrink-0">
+          <div class="w-11 h-11 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center shadow-[0_0_16px_rgba(251,191,36,0.4)]">
+            <i data-lucide="zap" class="w-5 h-5 fill-slate-950"></i>
+          </div>
+          <div>
+            <div class="text-[10px] font-mono-code uppercase text-amber-300">Sizning Balans</div>
+            <div id="shopXpDisplay" class="text-2xl font-black text-white font-mono-code">0 XP</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bonusShopGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Utility Boost -->
+      <div class="mt-8 glass p-5 sm:p-6 rounded-3xl border-rose-500/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-plus" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-white">Zaxira Jon Qalqoni (+2 Attempt Shield)</h3>
+            <p class="text-xs text-slate-300 mt-0.5 max-w-lg">Qiyin CTFda qo‘shimcha urinish beradi. Har bir Boss CTF boshlanganda avtomatik qo‘shiladi (max 5 jon).</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <span class="text-xs text-slate-300 font-mono-code">Sizda: <strong id="shieldCountText" class="text-emerald-400">0</strong> ta</span>
+          <button type="button" id="buyShieldBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 text-xs font-black transition">
+            Sotib olish • 90 XP
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Production-Style Site Footer -->
+  <footer class="relative z-10 mt-auto border-t border-slate-800/80 glass-strong">
+    <div class="max-w-6xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-rose-600/20 border border-rose-500/40 text-rose-400 flex items-center justify-center">
+          <i data-lucide="shield-alert" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <span class="font-bold text-slate-200">CyberPath Red Team</span>
+          <span class="mx-2 text-slate-600">•</span>
+          <span>O‘zbekiston kiberxavfsizlik hamjamiyati uchun</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 font-mono-code text-[11px]">
+        <button type="button" data-footer-view="map" class="hover:text-rose-400 transition">./xarita</button>
+        <button type="button" data-footer-view="games" class="hover:text-emerald-400 transition">./oyinlar</button>
+        <button type="button" data-footer-view="shop" class="hover:text-amber-400 transition">./bonus_ctf</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LESSON / HARD CTF MODAL (DARK RED-TEAM THEME)                         -->
+  <!-- ===================================================================== -->
+  <div id="lessonModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-black/80 backdrop-blur-md">
+    <div id="modalCard" class="modal-enter relative w-full max-w-4xl max-h-[93vh] bg-[#090d18] rounded-3xl shadow-[0_0_60px_rgba(244,63,94,0.22)] border border-slate-700/80 flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-950/80">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="modalBadge" class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"></div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="modalMeta" class="text-[10px] font-mono-code font-bold uppercase tracking-wider text-slate-400"></span>
+              <span id="modalDiff" class="text-[10px] font-bold px-2 py-0.5 rounded-full"></span>
+            </div>
+            <h2 id="modalTitle" class="text-base sm:text-lg font-extrabold text-white truncate"></h2>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div id="modalAttempts" class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-400 text-xs font-bold font-mono-code"></div>
+          <button id="closeModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition" aria-label="Yopish">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="px-5 pt-2.5 border-b border-slate-800 flex items-center gap-1 overflow-x-auto bg-[#070b14]">
+        <button type="button" data-tab="theory" class="lesson-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          1. Tushuntirish
+        </button>
+        <button type="button" data-tab="guide" class="lesson-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="mouse-pointer-click" class="w-4 h-4"></i>
+          2. Strelkali Gid
+        </button>
+        <button type="button" data-tab="lab" class="lesson-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="terminal" class="w-4 h-4"></i>
+          3. Amaliyot / CTF
+        </button>
+      </div>
+
+      <div id="modalBody" class="p-5 overflow-y-auto flex-1 bg-[#090d18]"></div>
+
+      <div class="px-5 py-3 border-t border-slate-800 bg-slate-950/90 flex items-center justify-between gap-3">
+        <div id="modalReward" class="text-xs font-semibold text-slate-300 flex items-center gap-1.5"></div>
+        <div class="flex items-center gap-2">
+          <button id="prevTabBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800 transition">
+            ← Oldingi
+          </button>
+          <button id="nextTabBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-500 transition">
+            Keyingi qadam →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div id="confirmResetModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="modal-enter bg-[#0b101d] rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-700">
+      <h3 class="text-base font-bold text-white">Progressni tiklaysizmi?</h3>
+      <p class="text-sm text-slate-400 mt-1.5">Barcha yopilgan darslar, XP balans, bonus CTFlar va o‘yin rekordi tozalanadi.</p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="cancelResetBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-700 text-slate-300 hover:bg-slate-800">Bekor qilish</button>
+        <button id="confirmResetBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-500">Ha, tiklash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden max-w-sm"></div>
+
+  <script>
+    // =========================================================================
+    // FULL-SCREEN ANIMATION: NEON GREEN BINARY RAIN + HUNTING RED CYBER SPIDER
+    // =========================================================================
+    (function initCyberBackground() {
+      const bg = document.getElementById('cyberBgCanvas');
+      const bctx = bg.getContext('2d');
+      let W = window.innerWidth, H = window.innerHeight;
+      let spiderEnabled = true;
+      let spiderCaught = 0;
+
+      const tokens = ['01', '10', '101', '010', '1001', '0110', '110', '0011', '1', '0'];
+      let drops = [];
+      let sparks = [];
+
+      // Spider state (thin articulated red cyber spider hunting binary drops!)
+      const spider = {
+        x: W * 0.25,
+        y: H * 0.35,
+        vx: 0,
+        vy: 0,
+        angle: 0,
+        legPhase: 0,
+        target: null,
+        laserAlpha: 0,
+        lastCatchX: 0,
+        lastCatchY: 0
+      };
+
+      function resizeBg() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        bg.width = Math.floor(W * dpr);
+        bg.height = Math.floor(H * dpr);
+        bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = Math.max(24, Math.min(58, Math.floor(W / 28)));
+        drops = [];
+        for (let i = 0; i < count; i++) {
+          drops.push({
+            id: i,
+            x: (i + Math.random() * 0.6) * (W / count),
+            y: Math.random() * H,
+            speed: 32 + Math.random() * 48,
+            text: tokens[Math.floor(Math.random() * tokens.length)],
+            alpha: 0.22 + Math.random() * 0.45,
+            size: 11 + Math.floor(Math.random() * 4),
+            targeted: false
+          });
+        }
+      }
+
+      function spawnSparks(x, y) {
+        for (let i = 0; i < 10; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 40 + Math.random() * 110;
+          sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45 });
+        }
+      }
+
+      function drawSpider(s) {
+        bctx.save();
+        bctx.translate(s.x, s.y);
+        bctx.rotate(s.angle);
+
+        // Soft crimson aura
+        const grad = bctx.createRadialGradient(0, 0, 2, 0, 0, 34);
+        grad.addColorStop(0, 'rgba(244, 63, 94, 0.35)');
+        grad.addColorStop(1, 'rgba(244, 63, 94, 0)');
+        bctx.fillStyle = grad;
+        bctx.beginPath();
+        bctx.arc(0, 0, 34, 0, Math.PI * 2);
+        bctx.fill();
+
+        // Thin glowing red articulated legs (4 pairs)
+        bctx.strokeStyle = 'rgba(244, 63, 94, 0.92)';
+        bctx.lineWidth = 1.4;
+        bctx.lineCap = 'round';
+        bctx.lineJoin = 'round';
+        bctx.shadowColor = '#f43f5e';
+        bctx.shadowBlur = 8;
+
+        for (let side = -1; side <= 1; side += 2) {
+          for (let i = 0; i < 4; i++) {
+            const baseAngle = side * (0.45 + i * 0.55);
+            const swing = Math.sin(s.legPhase + i * 1.4 + (side === 1 ? 0 : Math.PI)) * 0.16;
+            const kneeLen = i === 1 || i === 2 ? 19 : 16;
+            const footLen = i === 1 || i === 2 ? 22 : 18;
+
+            const kx = Math.cos(baseAngle + swing) * kneeLen;
+            const ky = Math.sin(baseAngle + swing) * kneeLen;
+            const fx = Math.cos(baseAngle + swing * 1.3 + side * 0.18) * (kneeLen + footLen * 0.72);
+            const fy = Math.sin(baseAngle + swing * 1.3 + side * 0.18) * (kneeLen + footLen * 0.72);
+
+            bctx.beginPath();
+            bctx.moveTo(0, 0);
+            bctx.lineTo(kx, ky);
+            bctx.lineTo(fx, fy);
+            bctx.stroke();
+
+            // tiny tip dot
+            bctx.fillStyle = '#fda4af';
+            bctx.beginPath();
+            bctx.arc(fx, fy, 1.1, 0, Math.PI * 2);
+            bctx.fill();
+          }
+        }
+
+        // Sleek thin cyber thorax & abdomen
+        bctx.fillStyle = '#1f050b';
+        bctx.strokeStyle = '#fb7185';
+        bctx.lineWidth = 1.5;
+        bctx.beginPath();
+        bctx.ellipse(-9, 0, 7.5, 5.2, 0, 0, Math.PI * 2);
+        bctx.fill();
+        bctx.stroke();
+
+        bctx.beginPath();
+        bctx.ellipse(2, 0, 5.2, 3.8, 0, 0, Math.PI * 2);
+        bctx.fill();
+        bctx.stroke();
+
+        // Glowing red eyes
+        bctx.fillStyle = '#ff2a55';
+        bctx.beginPath(); bctx.arc(6.5, -1.6, 1.2, 0, Math.PI * 2); bctx.fill();
+        bctx.beginPath(); bctx.arc(6.5, 1.6, 1.2, 0, Math.PI * 2); bctx.fill();
+
+        bctx.restore();
+        bctx.shadowBlur = 0;
+      }
+
+      let lastTs = performance.now();
+      function tick(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        bctx.fillStyle = '#04060a';
+        bctx.fillRect(0, 0, W, H);
+
+        // Update & draw neon green binary rain
+        bctx.textBaseline = 'middle';
+        for (const d of drops) {
+          d.y += d.speed * dt;
+          if (d.y > H + 30) {
+            d.y = -20 - Math.random() * 40;
+            d.text = tokens[Math.floor(Math.random() * tokens.length)];
+            d.targeted = false;
+            if (spider.target === d) spider.target = null;
+          }
+
+          bctx.font = `600 ${d.size}px "JetBrains Mono", monospace`;
+          if (d.targeted && spiderEnabled) {
+            bctx.fillStyle = 'rgba(251, 113, 133, 0.95)';
+            bctx.shadowColor = '#f43f5e';
+            bctx.shadowBlur = 10;
+          } else {
+            bctx.fillStyle = `rgba(34, 197, 94, ${d.alpha})`;
+            bctx.shadowColor = '#22c55e';
+            bctx.shadowBlur = 6;
+          }
+          bctx.fillText(d.text, d.x, d.y);
+        }
+        bctx.shadowBlur = 0;
+
+        // Update & draw thin red cyber spider hunting binary drops
+        if (spiderEnabled) {
+          if (!spider.target || spider.target.y < 30 || spider.target.y > H - 40) {
+            let best = null, bestDist = Infinity;
+            for (const d of drops) {
+              if (d.y > 50 && d.y < H - 80) {
+                const dist = Math.hypot(d.x - spider.x, d.y - spider.y);
+                if (dist < bestDist) { bestDist = dist; best = d; }
+              }
+            }
+            if (spider.target) spider.target.targeted = false;
+            spider.target = best;
+            if (best) best.targeted = true;
+          }
+
+          if (spider.target) {
+            const dx = spider.target.x - spider.x;
+            const dy = spider.target.y - spider.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            const targetAngle = Math.atan2(dy, dx);
+            // Smooth angle turn
+            let diff = targetAngle - spider.angle;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            spider.angle += diff * Math.min(1, dt * 6);
+
+            const moveSpeed = 135;
+            spider.x += (dx / dist) * moveSpeed * dt;
+            spider.y += (dy / dist) * moveSpeed * dt;
+            spider.legPhase += dt * 18;
+
+            // Subtle red tracking web/laser line to target bit
+            bctx.strokeStyle = 'rgba(244, 63, 94, 0.28)';
+            bctx.lineWidth = 1;
+            bctx.setLineDash([4, 5]);
+            bctx.beginPath();
+            bctx.moveTo(spider.x, spider.y);
+            bctx.lineTo(spider.target.x + 8, spider.target.y);
+            bctx.stroke();
+            bctx.setLineDash([]);
+
+            // Catch the binary bit!
+            if (dist < 22) {
+              spider.lastCatchX = spider.target.x;
+              spider.lastCatchY = spider.target.y;
+              spider.laserAlpha = 1;
+              spawnSparks(spider.target.x + 6, spider.target.y);
+              spider.target.y = -30 - Math.random() * 60;
+              spider.target.text = tokens[Math.floor(Math.random() * tokens.length)];
+              spider.target.targeted = false;
+              spider.target = null;
+              spiderCaught++;
+              const hud = document.getElementById('spiderCaughtHud');
+              if (hud) hud.textContent = spiderCaught;
+            }
+          }
+
+          drawSpider(spider);
+        }
+
+        // Catch sparks
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.life -= dt;
+          if (sp.life <= 0) { sparks.splice(i, 1); continue; }
+          bctx.globalAlpha = sp.life * 2;
+          bctx.fillStyle = '#fb7185';
+          bctx.beginPath();
+          bctx.arc(sp.x, sp.y, 1.8, 0, Math.PI * 2);
+          bctx.fill();
+        }
+        bctx.globalAlpha = 1;
+
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('resize', resizeBg);
+      resizeBg();
+      requestAnimationFrame(tick);
+
+      window.__toggleSpider = () => {
+        spiderEnabled = !spiderEnabled;
+        if (!spiderEnabled && spider.target) {
+          spider.target.targeted = false;
+          spider.target = null;
+        }
+        return spiderEnabled;
+      };
+    })();
+
+    // =========================================================================
+    // DATA: 4 Modules, 20 Lessons + 4 HARD Boss CTFs
+    // =========================================================================
+    const MODULES = [
+      { id: 1, label: 'Modul 1', title: 'Poydevor va Razvedka', level: 'Boshlang‘ich', color: '#059669' },
+      { id: 2, label: 'Modul 2', title: 'Web Zaifliklar va Burp Suite', level: 'O‘rta', color: '#0284c7' },
+      { id: 3, label: 'Modul 3', title: 'Ekspluatatsiya va Metasploit', level: 'Qiyin', color: '#9333ea' },
+      { id: 4, label: 'Modul 4', title: 'Pro Red Team & Blue Team', level: 'Master / Eng qiyin', color: '#e11d48' }
+    ];
+
+    const NODES = [
+      {
+        id: 'm1-1', module: 1, num: 1, type: 'lesson', toolTag: 'linux',
+        title: 'Linux Terminal Asoslari', subtitle: 'Yashirin fayllar, ruxsatlar va grep',
+        icon: 'terminal', xp: 50, diff: 'Oson',
+        theory: {
+          intro: 'Kiberxavfsizlik vositalarining asosiy qismi Linux terminalida ishlaydi. GUI ko‘rsatmaydigan yashirin fayllar va konfiguratsiyalarni faqat buyruq bilan topasiz.',
+          points: [
+            ['ls -la', 'Barcha fayllarni (nuqta bilan boshlangan yashirin fayllarni ham) ruxsatlari bilan chiqaradi.'],
+            ['cat / grep -rn', 'Fayl ichini o‘qish va papka bo‘ylab kerakli so‘zni qidirish.'],
+            ['chmod +x', 'Skriptga bajarilish (execute) ruxsatini berish.']
+          ],
+          blueTeam: 'Blue Team: /var/log/auth.log va auditd orqali ruxsat o‘zgarishlari va shubhali buyruqlar kuzatiladi.'
+        },
+        walkthrough: {
+          type: 'terminal', title: 'Terminalda yashirin faylni topish',
+          steps: [
+            { target: 'cmd', title: '1. Kengaytirilgan ro‘yxat', desc: 'ls -la buyrug‘i yashirin fayllarni ham ochib beradi.' },
+            { target: 'perm', title: '2. Ruxsat ustuni', desc: '-rw------- fayl faqat egasiga o‘qish/yozishga ochiq.' },
+            { target: 'flag', title: '3. Faylni o‘qish', desc: 'Topilgan yashirin fayl nomini cat bilan oching.' }
+          ]
+        },
+        lab: {
+          prompt: 'Ushbu papkada yashirin fayl bor. O‘zingiz Linux buyruqlarini terib, uning ichidagi bayroqni toping.',
+          welcome: 'kali@cyberpath:~/lab1$ ',
+          fs: {
+            'readme.txt': 'Oddiy fayllarda hech narsa yo‘q. Nuqta bilan boshlanadigan fayllarga qarang.',
+            '.secret_cfg': 'Config topildi! Token: FLAG{linux_hidden_master}'
+          },
+          goalText: 'Topilgan FLAG{...} ni kiriting:',
+          expectedFlag: 'FLAG{linux_hidden_master}',
+          failReasons: {
+            'ls': 'Oddiy "ls" yashirin (nuqta bilan boshlanadigan) fayllarni ko‘rsatmaydi. "-a" yoki "-la" bayrog‘i kerak.',
+            'wrongFlag': 'Kiritilgan bayroq noto‘g‘ri. Avval yashirin fayl nomini aniqlab, uni cat bilan to‘liq o‘qing.'
+          }
+        }
+      },
+      {
+        id: 'm1-2', module: 1, num: 2, type: 'lesson', toolTag: 'net',
+        title: 'Tarmoq Asoslari (TCP/IP)', subtitle: 'Portlar va 3-tomonlama handshake',
+        icon: 'network', xp: 60, diff: 'Oson',
+        theory: {
+          intro: 'IP — server manzili, Port — undagi xizmat eshigi. TCP har bir ulanishni 3 bosqichli handshake bilan boshlaydi.',
+          points: [
+            ['22 / 80 / 443', '22 = SSH, 80 = HTTP, 443 = HTTPS (TLS).'],
+            ['SYN → SYN-ACK → ACK', 'Mijoz so‘raydi, server tasdiqlaydi, mijoz yakunlaydi.'],
+            ['RST / Filtered', 'RST — port yopiq. Javob yo‘q — firewall to‘smoqda.']
+          ],
+          blueTeam: 'Blue Team: Keraksiz portlarni ufw/iptables bilan yoping va port skanerlashni IDS da kuzating.'
+        },
+        walkthrough: {
+          type: 'network', title: 'TCP 3-Way Handshake oqimi',
+          steps: [
+            { target: 'syn', title: '1. SYN', desc: 'Mijoz ulanish boshlash so‘rovini yuboradi.' },
+            { target: 'synack', title: '2. SYN-ACK', desc: 'Port ochiq bo‘lsa server tasdiq qaytaradi.' },
+            { target: 'ack', title: '3. ACK', desc: 'Ulanish ochiladi va ma’lumot uzatiladi.' }
+          ]
+        },
+        lab: {
+          quiz: {
+            question: 'Agar Nmap portni "filtered" deb ko‘rsatsa, TCP darajasida nima sodir bo‘lmoqda?',
+            options: ['Server SYN-ACK javobini qaytardi', 'Firewall paketni to‘smoqda va javob qaytmayapti', 'Server RST paketi qaytardi', 'Bu port faqat HTTP uchun ishlaydi'],
+            correct: 1,
+            explain: 'Filtered — firewall paketni yutib yuborayotganini bildiradi. Yopiq port RST qaytaradi.'
+          }
+        }
+      },
+      {
+        id: 'm1-3', module: 1, num: 3, type: 'lesson', toolTag: 'nmap',
+        title: 'Nmap: Port Skanerlash', subtitle: 'SYN skan, versiya aniqlash va yuqori portlar',
+        icon: 'radar', xp: 80, diff: 'Oson',
+        theory: {
+          intro: 'Oddiy Nmap faqat mashhur 1000 ta portni tekshiradi. Yashirin xizmatlarni topish uchun barcha 65535 portni tekshiring.',
+          points: [
+            ['nmap -sV <IP>', 'Ochiq portlardagi xizmat va aniq versiya raqamini chiqaradi.'],
+            ['nmap -p- <IP>', '1 dan 65535 gacha BARCHA portlarni tekshiradi.'],
+            ['nmap -sC -sV <IP>', 'Standart NSE xavfsizlik skriptlari + versiya aniqlash.']
+          ],
+          blueTeam: 'Blue Team: Fail2ban yoki Suricata yordamida port skanerlashni aniqlang va IP ni bloklang.'
+        },
+        walkthrough: {
+          type: 'nmap', title: 'Nmap natijasini tahlil qilish',
+          steps: [
+            { target: 'cmd', title: '1. Skan bayroqlari', desc: '-sV versiyani, -p- barcha portlarni qamrab oladi.' },
+            { target: 'state', title: '2. STATE ustuni', desc: 'open = ulanish mumkin, closed = yopiq, filtered = firewall.' },
+            { target: 'service', title: '3. VERSION', desc: 'Exploit qidirish aynan shu versiya nomidan boshlanadi.' }
+          ]
+        },
+        lab: {
+          prompt: '10.10.20.4 serverida BARCHA portlarni versiyasi bilan skanerlab, yashirin xizmat izohidagi bayroqni toping.',
+          welcome: 'kali@cyberpath:~$ Maqsad IP: 10.10.20.4',
+          customHandler: (cmd) => {
+            if (cmd === 'nmap 10.10.20.4') return { out: 'PORT   STATE SERVICE\n22/tcp open  ssh\n80/tcp open  http', diag: 'Oddiy nmap faqat 1000 ta portni tekshiradi va versiyani ko‘rsatmaydi!' };
+            if (cmd.includes('nmap') && cmd.includes('10.10.20.4') && cmd.includes('-sV') && !cmd.includes('-p-')) return { out: '22/tcp open ssh OpenSSH 8.9\n80/tcp open http nginx 1.18', diag: 'Yuqori portlarni (-p-) tekshirmadingiz.' };
+            if (cmd.includes('nmap') && cmd.includes('10.10.20.4') && cmd.includes('-p-') && cmd.includes('-sV')) return { out: '22/tcp    open ssh     OpenSSH 8.9\n80/tcp    open http    nginx 1.18\n31337/tcp open elite   CustomBanner: FLAG{nmap_all_ports_sV}' };
+            return null;
+          },
+          goalText: 'Topilgan FLAG{...} ni kiriting:',
+          expectedFlag: 'FLAG{nmap_all_ports_sV}',
+          failReasons: { 'wrongFlag': 'Noto‘g‘ri bayroq. 10.10.20.4 ni -sV va -p- bilan skanerlang.' }
+        }
+      },
+      {
+        id: 'm1-4', module: 1, num: 4, type: 'lesson', toolTag: 'wireshark',
+        title: 'Wireshark: Trafik Tahlili', subtitle: 'Display filterlar va shifrlanmagan login',
+        icon: 'activity', xp: 90, diff: 'Oson',
+        theory: {
+          intro: 'Wireshark minglab tarmoq paketlarini ochib beradi. Shifrlanmagan HTTP trafikda barcha POST ma’lumotlari ochiq ko‘rinadi.',
+          points: [
+            ['http.request.method == "POST"', 'Faqat forma yuborilgan paketlarni ko‘rsatadi.'],
+            ['ip.addr == <IP>', 'Bitta hostga tegishli trafikni ajratadi.'],
+            ['Follow TCP Stream', 'So‘rov va javobni to‘liq suhbat qilib birlashtiradi.']
+          ],
+          blueTeam: 'Blue Team: Hamma xizmatlarda TLS 1.3 (HTTPS) va HSTS headerini majburiy qiling.'
+        },
+        walkthrough: {
+          type: 'wireshark', title: 'Wireshark interfeysi',
+          steps: [
+            { target: 'filter', title: '1. Display Filter', desc: 'Shart to‘g‘ri yozilsa, fon yashil rangga kiradi.' },
+            { target: 'packet', title: '2. Paket qatori', desc: 'Protokol (HTTP, DNS, TCP) va Info ustuniga qarang.' },
+            { target: 'bytes', title: '3. Paket tanasi', desc: 'Shifrlanmagan login/parol shu qismda turadi.' }
+          ]
+        },
+        lab: {
+          prompt: 'capture.pcap faylida 1420 ta paket bor. To‘g‘ri Wireshark Display Filter yozib, HTTP POST paketini oching.',
+          welcome: 'tshark@cyberpath:~$ capture.pcap yuklandi.',
+          customHandler: (cmd) => {
+            const c = cmd.replace(/\s+/g, ' ').trim();
+            if (c === 'http') return { out: '44 GET /index.html\n45 GET /style.css\n... (yana 210 ta GET)', diag: 'Faqat POST so‘rovini ajratadigan to‘liq display filter yozing!' };
+            if (c === 'http.request.method == "POST"' || c === 'http.request.method=="POST"' || c === "http.request.method == 'POST'") {
+              return { out: 'Paket #51: HTTP POST /api/login\nHost: legacy.local\nBody: user=sysadmin&note=FLAG{wireshark_filter_pro}' };
+            }
+            return null;
+          },
+          goalText: 'Topilgan FLAG{...} ni kiriting:',
+          expectedFlag: 'FLAG{wireshark_filter_pro}',
+          failReasons: { 'wrongFlag': 'Display filter sintaksisini tekshiring: http.request.method == "POST"' }
+        }
+      },
+      {
+        id: 'm1-5', module: 1, num: 5, type: 'lesson', toolTag: 'web',
+        title: 'Saytlar Qanday Ishlaydi?', subtitle: 'HTTP headerlar, kodlar va Cookie',
+        icon: 'globe', xp: 80, diff: 'Oson',
+        theory: {
+          intro: 'Sayt ortida matnli HTTP so‘rov va javob yotadi. Pentesterlar oddiy foydalanuvchi ko‘rmaydigan HTTP Headerlarga qarashadi.',
+          points: [
+            ['curl -i <URL>', 'Sahifa bilan birga barcha HTTP javob headerlarini chiqaradi.'],
+            ['200 / 302 / 401 / 403', '401 = avtorizatsiya kerak, 403 = ruxsat yo‘q.'],
+            ['HttpOnly & Secure', 'XSS orqali cookie o‘g‘irlashni qiyinlashtiradi.']
+          ],
+          blueTeam: 'Blue Team: Server versiyasi kabi ortiqcha ma’lumotlarni headerlardan yashiring.'
+        },
+        walkthrough: {
+          type: 'http', title: 'HTTP javob tarkibi',
+          steps: [
+            { target: 'status', title: '1. Status qatori', desc: 'Server javob kodini bildiradi (200, 302, 403, 500).' },
+            { target: 'header', title: '2. Headers', desc: 'Cookie, CSP, va maxfiy custom headerlar.' },
+            { target: 'body', title: '3. Body', desc: 'HTML yoki JSON javob tanasi.' }
+          ]
+        },
+        lab: {
+          quiz: {
+            question: 'JavaScript (document.cookie) orqali sessiya cookie o‘g‘irlanishini qaysi Cookie flagi to‘sadi?',
+            options: ['HttpOnly', 'Path=/', 'Max-Age', 'Content-Type'],
+            correct: 0,
+            explain: 'HttpOnly flagi cookie ni faqat HTTP so‘rovlarida yuborishga ruxsat beradi va JS kodidan yashiradi.'
+          }
+        }
+      },
+      {
+        id: 'ctf-1', module: 1, num: 6, type: 'ctf', toolTag: 'ctf',
+        title: 'CTF #1: Sirli Server Izidan', subtitle: 'Juice-style • Port + Header + Base64',
+        icon: 'trophy', xp: 300, diff: 'Qiyin CTF',
+        theory: {
+          intro: 'Nishon: 10.10.99.7. Linux, Nmap, HTTP headerlar va Base64 dekodlashni birlashtirib, haqiqiy bayroqni chiqaring.',
+          points: [
+            ['Qoida', '3 ta jon beriladi. Noto‘g‘ri bayroq = -1 jon va tahlil.'],
+            ['Asboblar', 'nmap, curl, ls, cat, echo ... | base64 -d ishlaydi.'],
+            ['Maqsad', 'Yashirin portdagi maxfiy header va Base64 siri orqali bayroqni topish.']
+          ],
+          blueTeam: 'Real saboq: Yashirin port + robots.txt + Base64 hech qachon shifrlash emas!'
+        },
+        walkthrough: {
+          type: 'ctf', title: 'Hujum metodologiyasi',
+          steps: [
+            { target: 's1', title: '1. Port Razvedka', desc: 'Barcha portlarni va versiyani tekshiring.' },
+            { target: 's2', title: '2. Web & Header', desc: 'robots.txt va javob headerlarini tekshiring.' },
+            { target: 's3', title: '3. Dekodlash', desc: 'Shubhali Base64 satrni terminalda dekodlang.' }
+          ]
+        },
+        lab: {
+          prompt: 'Nishon: 10.10.99.7 — Barcha bosqichlarni mustaqil bajarib, yakuniy FLAG{...} ni kiriting.',
+          welcome: 'kali@ctf1:~$ Nishon: 10.10.99.7',
+          customHandler: (cmd) => {
+            const c = cmd.trim();
+            if (c === 'nmap 10.10.99.7') return { out: '22/tcp open ssh', diag: 'Veb-server standart 80-portda emas. -p- bilan skanerlashingiz kerak!' };
+            if (c.includes('nmap') && c.includes('10.10.99.7') && c.includes('-p-')) return { out: '22/tcp   open ssh  OpenSSH 8.4\n8443/tcp open http HiddenPyHTTP/2.1' };
+            if (c.startsWith('curl') && c.includes('10.10.99.7:8443/robots.txt')) return { out: 'User-agent: *\nDisallow: /vault-77' };
+            if (c.startsWith('curl') && (c.includes('-i') || c.includes('-I')) && c.includes('10.10.99.7:8443') && !c.includes('vault-77')) return { out: 'HTTP/1.1 200 OK\nX-Hint-Path: /robots.txt\n<html>Under maintenance</html>' };
+            if (c.startsWith('curl') && c.includes('10.10.99.7:8443/vault-77')) return { out: 'HTTP/1.1 200 OK\nX-Vault-Token: RkxBR3tjdGYxX3NlY3JldF9oZWFkZXJfYmFzZTY0fQ==' };
+            if (c.includes('base64') && c.includes('RkxBR3tjdGYxX3NlY3JldF9oZWFkZXJfYmFzZTY0fQ==')) return { out: 'FLAG{ctf1_secret_header_base64}' };
+            return null;
+          },
+          goalText: 'CTF #1 Flagni kiriting:',
+          expectedFlag: 'FLAG{ctf1_secret_header_base64}',
+          failReasons: { 'wrongFlag': 'Zanjir: nmap -p- 10.10.99.7 → curl -i http://10.10.99.7:8443 → robots.txt → /vault-77 → Base64 decode.' }
+        }
+      },
+      {
+        id: 'm2-1', module: 2, num: 6, type: 'lesson', toolTag: 'burp',
+        title: 'Burp Suite: Proxy & Intercept', subtitle: 'So‘rovni havoda ushlab tahrirlash',
+        icon: 'crosshair', xp: 100, diff: 'O‘rta',
+        theory: {
+          intro: 'Burp Suite brauzer va server o‘rtasida proxy bo‘lib turadi va har bir HTTP so‘rovni to‘xtatib tahrirlash imkonini beradi.',
+          points: [
+            ['Proxy → Intercept', 'So‘rovni to‘xtatib, parametrlarni (narx, role) o‘zgartirish.'],
+            ['Forward / Drop', 'O‘zgartirilgan so‘rovni yuborish yoki bekor qilish.'],
+            ['Scope', 'Faqat ruxsat berilgan domenni kuzatish.']
+          ],
+          blueTeam: 'Blue Team: Narx, rol va chegirma faqat SERVER tomonda hisoblanishi shart.'
+        },
+        walkthrough: {
+          type: 'burp', title: 'Burp Suite: qayerdan qayerga bosiladi?',
+          steps: [
+            { target: 'tab', title: '1. Proxy tabiga o‘ting', desc: 'Tepadan Proxy bo‘limini oching.' },
+            { target: 'intercept', title: '2. Intercept is ON', desc: 'Yoqilganda brauzer so‘rovlari shu yerda to‘xtaydi.' },
+            { target: 'price', title: '3. Parametrni tahrirlash', desc: 'Server ishonib yuborgan parametrni o‘zgartiring.' },
+            { target: 'repeater', title: '4. Repeater’ga yuborish', desc: 'Ctrl+R bilan Repeater’ga olib o‘ting.' }
+          ]
+        },
+        lab: {
+          prompt: 'Foydalanuvchi 500 000 so‘mlik mahsulot sotib olyapti. Server narxni tekshirmaydi — so‘rovni manipulyatsiya qiling.',
+          burpSim: {
+            requestTemplate: 'POST /api/checkout HTTP/1.1\nHost: shop.cyberpath.local\nCookie: sid=u_8841\n\n',
+            defaultBody: 'item_id=77&qty=1&price=500000',
+            checkFn: (val) => /price=(0|1)(\D|$)/.test(val),
+            failDiag: 'Server hali ham katta narxni qabul qilyapti. Narx parametrini 0 yoki 1 ga tushirib ko‘ring.',
+            successFlag: 'FLAG{burp_price_tamper}'
+          }
+        }
+      },
+      {
+        id: 'm2-2', module: 2, num: 7, type: 'lesson', toolTag: 'burp',
+        title: 'Burp Suite: Repeater & Intruder', subtitle: 'Tezkor fuzzing va Decoder',
+        icon: 'repeat', xp: 110, diff: 'O‘rta',
+        theory: {
+          intro: 'Repeater bitta so‘rovni qulay tahrirlash uchun, Intruder esa yuzlab qiymatlarni avtomatik sinash uchun kerak.',
+          points: [
+            ['Ctrl+R (Repeater)', 'Request chapda, Response o‘ngda.'],
+            ['Ctrl+I (Intruder)', 'Avtomatik payload fuzzing va brute-force.'],
+            ['Decoder', 'Base64, URL, Hex encodinglarni ochish.']
+          ],
+          blueTeam: 'Blue Team: API rate limiting va WAF Intruder hujumlarini to‘sadi.'
+        },
+        walkthrough: {
+          type: 'burp', title: 'Repeater bilan tezkor sinov',
+          steps: [
+            { target: 'tab', title: '1. Repeater', desc: 'Intercept’dan yuborilgan so‘rov shu yerda saqlanadi.' },
+            { target: 'price', title: '2. Header / Body tahriri', desc: 'id yoki header qiymatini o‘zgartirib sinang.' },
+            { target: 'repeater', title: '3. Send', desc: 'Status kodi va Response Length farqiga qarang.' }
+          ]
+        },
+        lab: {
+          quiz: {
+            question: 'Burp Intruder’da parol ro‘yxati natijasida to‘g‘ri javobni qanday ajratish oson?',
+            options: ['Status kodi (302/200) yoki Response Length farqiga qarab', 'So‘rov vaqtiga qarab', 'Faqat IP manziliga qarab', 'Oyna rangiga qarab'],
+            correct: 0,
+            explain: 'To‘g‘ri login boshqa status kodi (302) yoki boshqa bayt hajmini (Response Length) qaytaradi.'
+          }
+        }
+      },
+      {
+        id: 'm2-3', module: 2, num: 8, type: 'lesson', toolTag: 'web',
+        title: 'SQL Injection (SQLi)', subtitle: 'Mantiqiy bypass va UNION SELECT',
+        icon: 'database', xp: 130, diff: 'O‘rta',
+        theory: {
+          intro: 'Foydalanuvchi kiritgan matn SQL so‘roviga parametrsiz qo‘shilganda, hujumchi so‘rov mantiqini o‘zgartirib yuboradi.',
+          points: [
+            ["' OR '1'='1' --", 'Parol qismini izohga olib, shartni doim TRUE qiladi.'],
+            ['ORDER BY N', 'Ustunlar sonini aniqlash.'],
+            ['UNION SELECT', 'Boshqa jadvaldagi ma’lumotlarni chiqarish.']
+          ],
+          blueTeam: 'Blue Team: Doimo Prepared Statements / parameterized queries ishlating.'
+        },
+        walkthrough: {
+          type: 'http', title: 'SQLi so‘rov qanday buziladi?',
+          steps: [
+            { target: 'status', title: '1. Asl so‘rov', desc: "SELECT * FROM users WHERE user='INPUT' AND pass='...'" },
+            { target: 'header', title: '2. Tirnoq va comment', desc: "Bir tirnoq (') matnni yopadi, -- qolgan kodni o‘chiradi." },
+            { target: 'body', title: '3. Natija', desc: 'Parol tekshiruvi chetlab o‘tiladi.' }
+          ]
+        },
+        lab: {
+          prompt: 'Login tizimida SQL so‘rovini buzib, parolsiz admin bo‘lib kiring.',
+          welcome: 'sqli@cyberpath:~$ SELECT * FROM users WHERE user="<INPUT>" AND pass="***"',
+          customHandler: (cmd) => {
+            if (cmd.includes("'") && (cmd.toLowerCase().includes('or') || cmd.includes('--') || cmd.includes('#'))) {
+              return { out: '[!] SQL Bypass muvaffaqiyatli! Admin sifatida kirdingiz.\nFLAG{sqli_auth_bypass_ok}' };
+            }
+            return { out: 'Login xato.', diag: 'Bir tirnoq (\') va comment (--) bilan parol qismini o‘chirishni o‘ylang.' };
+          },
+          goalText: 'Topilgan FLAG{...} ni kiriting:',
+          expectedFlag: 'FLAG{sqli_auth_bypass_ok}',
+          failReasons: { 'wrongFlag': 'Avval SQLi payload orqali login bypass qiling.' }
+        }
+      },
+      {
+        id: 'm2-4', module: 2, num: 9, type: 'lesson', toolTag: 'web',
+        title: 'Cross-Site Scripting (XSS)', subtitle: 'Reflected, Stored va DOM XSS',
+        icon: 'code-2', xp: 120, diff: 'O‘rta',
+        theory: {
+          intro: 'Tozalanmagan input HTML sahifaga chiqsa, hujumchi jabrlanuvchi brauzerida JavaScript ishga tushira oladi.',
+          points: [
+            ['Reflected XSS', 'URL parametrida kelib, darhol ekranga qaytadi.'],
+            ['Stored XSS', 'Bazaga saqlanib, hamma foydalanuvchida ishlaydi.'],
+            ['DOM XSS', 'innerHTML yoki eval() noto‘g‘ri ishlatilganda yuzaga keladi.']
+          ],
+          blueTeam: 'Blue Team: textContent, qat’iy CSP headeri va HttpOnly cookie lar.'
+        },
+        walkthrough: {
+          type: 'http', title: 'XSS mexanizmi',
+          steps: [
+            { target: 'status', title: '1. Input', desc: 'Qidiruv yoki kommentga &lt;script&gt;...&lt;/script&gt; yuboriladi.' },
+            { target: 'header', title: '2. Encoding yo‘q', desc: 'Server belgilarni tozalamaydi.' },
+            { target: 'body', title: '3. Execution', desc: 'Brauzer kodni ishga tushiradi.' }
+          ]
+        },
+        lab: {
+          quiz: {
+            question: 'DOM XSS dan himoyalanish uchun innerHTML o‘rniga qaysi xususiyatni ishlatish xavfsiz?',
+            options: ['textContent', 'document.write()', 'eval()', 'outerHTML'],
+            correct: 0,
+            explain: 'textContent kiritilgan matnni HTML teg sifatida emas, oddiy matn sifatida chiqaradi.'
+          }
+        }
+      },
+      {
+        id: 'm2-5', module: 2, num: 10, type: 'lesson', toolTag: 'web',
+        title: 'IDOR & JWT Xatolari', subtitle: 'Obyekt ID va tokenlarni tekshirmaslik',
+        icon: 'key-round', xp: 120, diff: 'O‘rta',
+        theory: {
+          intro: 'IDOR sayt API da obyekt egasi tekshirilmaganda yuzaga keladi.',
+          points: [
+            ['Sequential IDs', 'id=1042 ni id=1001 yoki id=1 ga o‘zgartirib sinash.'],
+            ['UUID / Hash IDs', 'Tahmin qilishni qiyinlashtiradi, lekin auth o‘rnini bosmaydi.'],
+            ['JWT alg:none', 'Imzosiz tokenni qabul qilish xatosi.']
+          ],
+          blueTeam: 'Blue Team: Har bir endpointda record.owner_id === session.user_id tekshiring.'
+        },
+        walkthrough: {
+          type: 'burp', title: 'Burp da IDOR topish',
+          steps: [
+            { target: 'tab', title: '1. So‘rovni tutish', desc: 'GET /api/invoice?id=1042 ni Repeater ga oling.' },
+            { target: 'price', title: '2. ID ni o‘zgartirish', desc: 'Boshqa foydalanuvchi ID sini kiriting.' },
+            { target: 'repeater', title: '3. Javobni tekshirish', desc: 'Begona ma’lumot qaytsa — IDOR tasdiqlandi.' }
+          ]
+        },
+        lab: {
+          prompt: 'O‘zingizning chekingiz id=1042. Adminning maxfiy cheki id=1001. Burp orqali uni oching.',
+          burpSim: {
+            requestTemplate: 'GET /api/invoice HTTP/1.1\nHost: billing.cyberpath.local\n\n',
+            defaultBody: 'id=1042',
+            checkFn: (val) => val.includes('id=1001'),
+            failDiag: 'Admin ID sini to‘g‘ri yozing.',
+            successFlag: 'FLAG{idor_invoice_leaked}'
+          }
+        }
+      },
+      {
+        id: 'ctf-2', module: 2, num: 11, type: 'ctf', toolTag: 'ctf',
+        title: 'CTF #2: CyberShop (Juice-Shop)', subtitle: 'JS leak → SQLi → Token → IDOR → Flag',
+        icon: 'trophy', xp: 450, diff: 'Juice-Hard CTF',
+        theory: {
+          intro: 'OWASP Juice Shop uslubidagi ko‘p bosqichli veb-sinov! Frontend kodini o‘qib, SQLi, admin token va IDOR zanjirini o‘zingiz quring.',
+          points: [
+            ['1. Frontend', 'main.js faylidan yashirin API ni toping.'],
+            ['2. SQLi Bypass', '/api/v2/login ga SQLi bilan kiring.'],
+            ['3. Admin IDOR', 'Olingan adm_ tokeni bilan id=1 ni oching.']
+          ],
+          blueTeam: 'Real saboq: Frontend JS da hech qachon maxfiy endpoint qoldirmang.'
+        },
+        walkthrough: {
+          type: 'ctf', title: 'CyberShop hujum metodologiyasi',
+          steps: [
+            { target: 's1', title: '1. JS Enum', desc: 'curl http://shop.local/main.js' },
+            { target: 's2', title: '2. SQLi Login', desc: '/api/v2/login orqali token oling.' },
+            { target: 's3', title: '3. IDOR + Decode', desc: 'adm_ token bilan id=1 dan Base64 oching.' }
+          ]
+        },
+        lab: {
+          prompt: 'Nishon: shop.local — main.js ni o‘qing, SQLi va IDOR bilan bayroqni oling.',
+          welcome: 'kali@ctf2-juiceshop:~$ Nishon: http://shop.local',
+          customHandler: (cmd) => {
+            const c = cmd.trim();
+            if (c.includes('main.js')) return { out: 'const LOGIN = "/api/v2/login";\nconst ADMIN_ORDERS = "/api/v2/orders?id=USER_ID";' };
+            if (c.includes('/api/v2/login') && c.includes("'") && (c.toLowerCase().includes('or') || c.includes('--'))) {
+              return { out: '200 OK | {"token":"adm_eyJyb2xlIjoiYWRtaW4ifQ"}' };
+            }
+            if (c.includes('/api/v2/login')) return { out: '401 Unauthorized', diag: 'Bu endpoint SQLi ga zaif!' };
+            if (c.includes('/api/v2/orders?id=1') && !c.includes('adm_')) return { out: '403 Forbidden: Admin token missing!', diag: 'Avval SQLi bilan adm_ token oling.' };
+            if (c.includes('/api/v2/orders?id=1') && c.includes('adm_')) return { out: '200 OK | {"id":1,"note":"RkxBR3tqdWljZV9zaG9wX3NxbGlfaWRvcn0="}' };
+            if (c.includes('base64') && c.includes('RkxBR3tqdWljZV9zaG9wX3NxbGlfaWRvcn0=')) return { out: 'FLAG{juice_shop_sqli_idor}' };
+            return null;
+          },
+          goalText: 'CTF #2 Flagni kiriting:',
+          expectedFlag: 'FLAG{juice_shop_sqli_idor}',
+          failReasons: { 'wrongFlag': 'Ketma-ketlik: main.js → /api/v2/login (SQLi) → adm_ bilan /api/v2/orders?id=1 → Base64 decode.' }
+        }
+      },
+      {
+        id: 'm3-1', module: 3, num: 11, type: 'lesson', toolTag: 'msf',
+        title: 'Metasploit Framework', subtitle: 'search, use, set RHOSTS va exploit',
+        icon: 'cpu', xp: 150, diff: 'Qiyin',
+        theory: {
+          intro: 'Metasploit — exploit, payload va skanerlarni bitta konsolda birlashtirgan eng mashhur pentest framework.',
+          points: [
+            ['search <nom>', 'Mos exploit modulini topadi.'],
+            ['use <modul>', 'Exploitni yuklaydi.'],
+            ['set RHOSTS / exploit', 'Nishon IP ni belgilab ishga tushiradi.']
+          ],
+          blueTeam: 'Blue Team: CVE patchlarini o‘z vaqtida qo‘yish Metasploit exploitlarini zararsizlantiradi.'
+        },
+        walkthrough: {
+          type: 'msf', title: 'msfconsole ish tartibi',
+          steps: [
+            { target: 'search', title: '1. search', desc: 'Zaif xizmat versiyasini qidirasiz.' },
+            { target: 'use', title: '2. use', desc: 'Kerakli modulni yuklaysiz.' },
+            { target: 'set', title: '3. set RHOSTS', desc: 'Maqsad IP ni kiritasiz.' },
+            { target: 'run', title: '4. exploit', desc: 'Shell ochilishini kutasiz.' }
+          ]
+        },
+        lab: {
+          prompt: 'msfconsole da vsftpd 2.3.4 exploitini tanlab, 10.10.10.5 ga ishga tushiring.',
+          welcome: 'msf6 > ',
+          customHandler: (cmd, ctx) => {
+            const c = cmd.toLowerCase();
+            if (c === 'search vsftpd') return { out: '0  exploit/unix/ftp/vsftpd_234_backdoor  excellent' };
+            if (c === 'use 0' || c === 'use exploit/unix/ftp/vsftpd_234_backdoor') { ctx.msfMod = true; return { out: 'Modul tanlandi.' }; }
+            if (c.startsWith('set rhosts 10.10.10.5')) { ctx.msfHost = true; return { out: 'RHOSTS => 10.10.10.5' }; }
+            if (c === 'exploit' || c === 'run') {
+              if (!ctx.msfMod) return { out: 'Xato: modul tanlanmagan!', diag: 'Avval search vsftpd va use 0 qiling.' };
+              if (!ctx.msfHost) return { out: 'Xato: RHOSTS yo‘q!', diag: 'set RHOSTS 10.10.10.5 qilishingiz shart.' };
+              return { out: '[*] Command shell session 1 opened!\n# FLAG{msf_chain_executed}' };
+            }
+            return null;
+          },
+          goalText: 'Topilgan FLAG{...} ni kiriting:',
+          expectedFlag: 'FLAG{msf_chain_executed}',
+          failReasons: { 'wrongFlag': 'msfconsole ketma-ketligini to‘g‘ri bajaring.' }
+        }
+      },
+      {
+        id: 'm3-2', module: 3, num: 12, type: 'lesson', toolTag: 'msf',
+        title: 'Reverse Shell & Payloadlar', subtitle: 'Firewall ortidan ulanish olish',
+        icon: 'terminal-square', xp: 150, diff: 'Qiyin',
+        theory: {
+          intro: 'Server tashqaridan kirishni to‘ssa ham, ichkaridan tashqariga chiqishga ruxsat beradi.',
+          points: [
+            ['nc -lvnp 4444', 'Hujumchida tinglovchi (listener) ochadi.'],
+            ['Reverse Shell', 'Nishon o‘zi hujumchiga shell ulab beradi.'],
+            ['Meterpreter', 'Xotirada ishlaydigan post-exploit payload.']
+          ],
+          blueTeam: 'Blue Team: Egress firewall qoidalari noma’lum tashqi portlarga chiqishni taqiqlaydi.'
+        },
+        walkthrough: {
+          type: 'network', title: 'Reverse Shell yo‘nalishi',
+          steps: [
+            { target: 'syn', title: '1. Listener', desc: 'Hujumchi o‘z portida kutadi.' },
+            { target: 'synack', title: '2. Payload', desc: 'Serverda ulanish skripti ishlaydi.' },
+            { target: 'ack', title: '3. Shell', desc: 'Interactive terminal ochiladi.' }
+          ]
+        },
+        lab: {
+          quiz: {
+            question: 'Nima uchun Bind Shell dan ko‘ra Reverse Shell ko‘proq ishlatiladi?',
+            options: ['Ko‘pgina firewalllar kiruvchi portlarni bloklaydi, lekin chiquvchiga ruxsat beradi', 'Tezlikni 10x oshiradi', 'Faqat Windows da ishlaydi', 'Antivirusni o‘chiradi'],
+            correct: 0,
+            explain: 'Egress (chiquvchi) trafik ko‘pincha ochiq bo‘lgani uchun server sizga o‘zi ulanishi osonroq.'
+          }
+        }
+      },
+      {
+        id: 'm3-3', module: 3, num: 13, type: 'lesson', toolTag: 'linux',
+        title: 'Linux Privilege Escalation', subtitle: 'sudo -l, SUID va Cron zaifliklari',
+        icon: 'arrow-up-circle', xp: 170, diff: 'Qiyin',
+        theory: {
+          intro: 'Oddiy user bo‘lib kirgach, keyingi maqsad — root (UID 0) huquqini olish.',
+          points: [
+            ['sudo -l', 'Parolsiz root sifatida ishlata oladigan dasturlarni ko‘rsatadi.'],
+            ['SUID', 'find / -perm -u=s -type f 2>/dev/null'],
+            ['GTFOBins', 'Oddiy Linux binarlaridan root shell olish.']
+          ],
+          blueTeam: 'Blue Team: Least Privilege va sudoers faylini qat’iy nazorat qiling.'
+        },
+        walkthrough: {
+          type: 'terminal', title: 'PrivEsc tekshiruvi',
+          steps: [
+            { target: 'cmd', title: '1. sudo -l', desc: 'Ruxsatlarni tekshirish.' },
+            { target: 'perm', title: '2. NOPASSWD', desc: 'find, vim, python3 kabi binarlar.' },
+            { target: 'flag', title: '3. Root', desc: 'uid=0(root) huquqi olinadi.' }
+          ]
+        },
+        lab: {
+          prompt: 'www-data sifatida kirdingiz. sudo huquqlarini tekshirib root bayrog‘ini oling.',
+          welcome: 'www-data@box:~$ ',
+          customHandler: (cmd) => {
+            if (cmd === 'cat /root/root.txt') return { out: 'Permission denied', diag: 'Avval sudo -l bilan huquqlarni tekshiring!' };
+            if (cmd === 'sudo -l') return { out: 'User www-data may run:\n  (ALL) NOPASSWD: /usr/bin/find' };
+            if (cmd.includes('sudo') && cmd.includes('find') && (cmd.includes('/bin/sh') || cmd.includes('/bin/bash') || cmd.includes('root.txt'))) {
+              return { out: 'uid=0(root) gid=0(root)\nFLAG{privesc_gtfobins_find}' };
+            }
+            return null;
+          },
+          goalText: 'Topilgan FLAG{...} ni kiriting:',
+          expectedFlag: 'FLAG{privesc_gtfobins_find}',
+          failReasons: { 'wrongFlag': 'sudo -l natijasidagi binardan root shell oling.' }
+        }
+      },
+      {
+        id: 'm3-4', module: 3, num: 14, type: 'lesson', toolTag: 'msf',
+        title: 'Parollarni Buzish (Hash)', subtitle: 'John, Hashcat va lug‘at hujumlari',
+        icon: 'unlock', xp: 160, diff: 'Qiyin',
+        theory: {
+          intro: 'Hash — bir tomonlama funksiya. Kuchsiz parollarni lug‘at (rockyou.txt) bilan solishtirib topish mumkin.',
+          points: [
+            ['MD5 / SHA-1', 'Parol saqlashga yaroqsiz.'],
+            ['Argon2id / bcrypt', 'Sekin va salt bilan ishlaydi.'],
+            ['Hydra', 'SSH/FTP ga onlayn brute-force.']
+          ],
+          blueTeam: 'Blue Team: Kuchli parol + MFA + login lockout siyosati.'
+        },
+        walkthrough: {
+          type: 'terminal', title: 'Hash buzish mantig‘i',
+          steps: [
+            { target: 'cmd', title: '1. Hashni ajratish', desc: 'shadow yoki dump fayldan.' },
+            { target: 'perm', title: '2. Wordlist', desc: 'Eng ko‘p uchraydigan parollar bazasi.' },
+            { target: 'flag', title: '3. Cracked', desc: 'Mos kelgan parol topiladi.' }
+          ]
+        },
+        lab: {
+          quiz: {
+            question: 'Nima uchun bcrypt va Argon2id MD5 dan ancha xavfsiz?',
+            options: ['Ular ataylab sekin ishlaydi va noyob salt qo‘shadi', 'Base64 qiladi', 'Faqat 4 xonali parol oladi', 'Faqat Linuxda ochiladi'],
+            correct: 0,
+            explain: 'Sekin ishlash GPU brute-force ni qiyinlashtiradi, salt esa rainbow table hujumini to‘sadi.'
+          }
+        }
+      },
+      {
+        id: 'm3-5', module: 3, num: 15, type: 'lesson', toolTag: 'msf',
+        title: 'Post-Exploitation & Pivoting', subtitle: 'DMZ dan ichki tarmoqqa o‘tish',
+        icon: 'git-branch', xp: 180, diff: 'Qiyin',
+        theory: {
+          intro: 'Muhim ma’lumotlar tashqi internetdan yopiq ichki tarmoqda (172.16.x / 10.x) joylashadi.',
+          points: [
+            ['ip a / ip route', 'Ikkinchi tarmoq interfeysini aniqlash.'],
+            ['SSH -D / Chisel', 'SOCKS tunnel ochib ichki tarmoqqa kirish.'],
+            ['Lateral Movement', 'Buzilgan mashinadan boshqa hostga o‘tish.']
+          ],
+          blueTeam: 'Blue Team: Zero Trust va VLAN segmentatsiyasi.'
+        },
+        walkthrough: {
+          type: 'network', title: 'Pivoting zanjiri',
+          steps: [
+            { target: 'syn', title: '1. Jump Box', desc: 'Birinchi kirilgan mashina.' },
+            { target: 'synack', title: '2. Tunnel', desc: 'SOCKS proxy orqali ichki yo‘l.' },
+            { target: 'ack', title: '3. Internal DB', desc: 'Tashqaridan ko‘rinmaydigan nishon.' }
+          ]
+        },
+        lab: {
+          prompt: 'Jumpbox interfeyslarini tekshirib, ichki 172.16.x hostini toping va skanerlang.',
+          welcome: 'pivot@jumpbox:~$ ',
+          customHandler: (cmd) => {
+            if (cmd === 'ip a' || cmd === 'ifconfig') return { out: 'eth0: 10.10.10.5/24\neth1: 172.16.40.2/24' };
+            if (cmd.includes('172.16.40.') && (cmd.includes('nmap') || cmd.includes('curl') || cmd.includes('scan'))) {
+              return { out: 'Host 172.16.40.10 alive | 5432/tcp postgres\nBanner: FLAG{internal_pivot_done}' };
+            }
+            return null;
+          },
+          goalText: 'Topilgan FLAG{...} ni kiriting:',
+          expectedFlag: 'FLAG{internal_pivot_done}',
+          failReasons: { 'wrongFlag': 'Avval "ip a", keyin 172.16.40.10 ni skanerlang.' }
+        }
+      },
+      {
+        id: 'ctf-3', module: 3, num: 16, type: 'ctf', toolTag: 'ctf',
+        title: 'CTF #3: Qal’a Egallash (Fortress)', subtitle: 'SUID → Creds → Internal Pivot → Root',
+        icon: 'trophy', xp: 550, diff: 'Pro CTF',
+        theory: {
+          intro: 'Professional multi-host operatsiya: config fayl, sudo priv-esc va ichki subnet orqali root bayrog‘ini olasiz.',
+          points: [
+            ['1. Enum', 'SUID va yashirin config fayllarni tekshiring.'],
+            ['2. PrivEsc', 'sudo huquqini aniqlang va root bo‘ling.'],
+            ['3. Pivot', 'Ichki serverga ulanib yakuniy flagni oling.']
+          ],
+          blueTeam: 'Real saboq: Config fayllarida hardcode parol qoldirmang.'
+        },
+        walkthrough: {
+          type: 'ctf', title: 'Fortress Kill Chain',
+          steps: [
+            { target: 's1', title: '1. Local Enum', desc: 'Yashirin config yoki SUID qidiring.' },
+            { target: 's2', title: '2. Root Escalation', desc: 'sudo zaifligidan foydalaning.' },
+            { target: 's3', title: '3. Internal Flag', desc: 'Ichki hostdan bayroqni chiqaring.' }
+          ]
+        },
+        lab: {
+          prompt: 'Fortress ichida: ls -la, .backup.env, sudo -l, root shell va ichki host.',
+          welcome: 'www-data@fortress:~$ ',
+          customHandler: (cmd, ctx) => {
+            if (cmd === 'ls -la') return { out: '.backup.env\nindex.php' };
+            if (cmd === 'cat .backup.env') return { out: 'INTERNAL_TARGET=10.99.0.10:9000' };
+            if (cmd === 'sudo -l') return { out: '(ALL) NOPASSWD: /usr/bin/python3' };
+            if (cmd.includes('sudo') && cmd.includes('python3')) { ctx.isRoot = true; return { out: 'root@fortress:~# Root shell olindi!' }; }
+            if (cmd.includes('10.99.0.10:9000')) {
+              if (!ctx.isRoot) return { out: 'Firewall: faqat root chiqa oladi!', diag: 'Avval sudo python3 bilan root oling!' };
+              return { out: '200 OK | FORTRESS_KEY: FLAG{fortress_root_pivot_pro}' };
+            }
+            return null;
+          },
+          goalText: 'CTF #3 Flagni kiriting:',
+          expectedFlag: 'FLAG{fortress_root_pivot_pro}',
+          failReasons: { 'wrongFlag': 'Zanjir: ls -la → cat .backup.env → sudo -l → sudo python3 → curl 10.99.0.10:9000.' }
+        }
+      },
+      {
+        id: 'm4-1', module: 4, num: 16, type: 'lesson', toolTag: 'pro',
+        title: 'Active Directory Hujumlari', subtitle: 'BloodHound, Kerberoasting va Pass-the-Hash',
+        icon: 'building-2', xp: 200, diff: 'Pro',
+        theory: {
+          intro: 'Korporativ tarmoqlarda bitta domen akkauntidan Domain Admin ga chiqish hujum grafi orqali amalga oshiriladi.',
+          points: [
+            ['BloodHound', 'Ruxsatlar zanjirini graf ko‘rinishida chizadi.'],
+            ['Kerberoasting', 'Service account TGS biletini oflayn buzish.'],
+            ['DCSync', 'Domain Controller dan NTLM hashlarni sinxronlash.']
+          ],
+          blueTeam: 'Blue Team: Tiered AD model va Kerberos anomal log monitoringi.'
+        },
+        walkthrough: {
+          type: 'network', title: 'AD hujum zanjiri',
+          steps: [
+            { target: 'syn', title: '1. BloodHound', desc: 'Ruxsat yo‘lini topish.' },
+            { target: 'synack', title: '2. Kerberoasting', desc: 'Service hashni buzish.' },
+            { target: 'ack', title: '3. Domain Admin', desc: 'Butun domen nazoratda.' }
+          ]
+        },
+        lab: {
+          quiz: {
+            question: 'Kerberoasting hujumida hujumchi nimani oflayn buzishga urinadi?',
+            options: ['Service account uchun berilgan Kerberos TGS biletini', 'DNS keshini', 'WPA handshake ni', 'TLS sertifikatini'],
+            correct: 0,
+            explain: 'SPN ga ega xizmat uchun TGS bileti so‘raladi va oflayn crack qilinadi.'
+          }
+        }
+      },
+      {
+        id: 'm4-2', module: 4, num: 17, type: 'lesson', toolTag: 'pro',
+        title: 'Buffer Overflow & Xotira', subtitle: 'Stack frame, EIP va ASLR himoyasi',
+        icon: 'binary', xp: 220, diff: 'Pro',
+        theory: {
+          intro: 'Xavfli C funksiyalari chegarani tekshirmasa, ortiqcha baytlar EIP/RIP ni bosib ketadi.',
+          points: [
+            ['Fuzzing → Offset', 'Nechanchi bayt EIP ni egallashini topish.'],
+            ['Stack Canary', 'Bufer buzilganini return dan oldin aniqlaydi.'],
+            ['ASLR / DEP', 'Manzillarni tasodifiylashtirish.']
+          ],
+          blueTeam: 'Blue Team: Rust/Go, -fstack-protector va ASLR.'
+        },
+        walkthrough: {
+          type: 'terminal', title: 'Stack ustida Overflow',
+          steps: [
+            { target: 'cmd', title: '1. Bufer (64 bayt)', desc: 'Dastur 64 baytdan ko‘pini kutmadi.' },
+            { target: 'perm', title: '2. EBP/EIP', desc: 'EIP 0x41414141 ga aylanadi.' },
+            { target: 'flag', title: '3. Control', desc: 'Qaytish manzilini o‘zgartirish.' }
+          ]
+        },
+        lab: {
+          quiz: {
+            question: 'Stack Canary qanday hujumni aniqlashga xizmat qiladi?',
+            options: ['Buffer Overflow natijasida return address ustiga yozilishini', 'SQL Injection', 'DNS spoofing', 'Phishing'],
+            correct: 0,
+            explain: 'Canary qiymati o‘zgarganini tekshirib, dasturni xavfsiz to‘xtatadi.'
+          }
+        }
+      },
+      {
+        id: 'm4-3', module: 4, num: 18, type: 'lesson', toolTag: 'pro',
+        title: 'EDR / AV Telemetriya & Evasion', subtitle: 'Signatura vs Behavioral Detection',
+        icon: 'eye-off', xp: 210, diff: 'Pro',
+        theory: {
+          intro: 'Zamonaviy EDR fayl hashiga emas, jarayon daraxti va tarmoq xatti-harakatiga qaraydi.',
+          points: [
+            ['Static', 'Hash, YARA va import jadvali.'],
+            ['Behavioral', 'Word → cmd → PowerShell kabi anomal zanjirlar.'],
+            ['ETW / AMSI', 'Skript va API chaqiruv telemetriyasi.']
+          ],
+          blueTeam: 'Blue Team: Sigma qoidalar bilan Sysmon Event 1 loglarini kuzating.'
+        },
+        walkthrough: {
+          type: 'http', title: 'EDR ko‘radigan signallar',
+          steps: [
+            { target: 'status', title: '1. Parent → Child', desc: 'Ofis dasturi shell ochishi signal.' },
+            { target: 'header', title: '2. RWX Xotira', desc: 'Boshqa jarayonga kod yozish.' },
+            { target: 'body', title: '3. C2 Beacon', desc: 'Intervalda tashqi IP ga ulanish.' }
+          ]
+        },
+        lab: {
+          quiz: {
+            question: 'Sysmon logida qaysi Event ID yangi jarayon yaratilganini ko‘rsatadi?',
+            options: ['Event ID 1', 'Event ID 4625', 'Event ID 80', 'Event ID 200'],
+            correct: 0,
+            explain: 'Sysmon Event ID 1 — Process Creation.'
+          }
+        }
+      },
+      {
+        id: 'm4-4', module: 4, num: 19, type: 'lesson', toolTag: 'blue',
+        title: 'SIEM, Loglar & Blue Team', subtitle: 'Event ID 4625 va Incident Response',
+        icon: 'shield-alert', xp: 200, diff: 'Pro',
+        theory: {
+          intro: 'Eng kuchli mutaxassis hujumni aniqlab, uni soniyalar ichida to‘sishni ham biladi.',
+          points: [
+            ['Event ID 4625', 'Windows muvaffaqiyatsiz login urinishlari.'],
+            ['Sigma', 'Universal SIEM detection tili.'],
+            ['Containment', 'Zararlangan hostni tarmoqdan uzish.']
+          ],
+          blueTeam: 'Blue Team: 3-2-1 oflayn backup ransomware dan eng ishonchli himoya.'
+        },
+        walkthrough: {
+          type: 'wireshark', title: 'SIEM log tahlili',
+          steps: [
+            { target: 'filter', title: '1. Query', desc: '4625 hodisalarini IP bo‘yicha guruhlang.' },
+            { target: 'packet', title: '2. Anomaliya', desc: '1 daqiqada 800+ xato urinish = brute force.' },
+            { target: 'bytes', title: '3. Response', desc: 'Hujumchi IP ni firewallda bloklang.' }
+          ]
+        },
+        lab: {
+          prompt: 'SIEM da 4625 hodisalarini tekshirib, hujumchi IP ni bloklang.',
+          welcome: 'soc@siem:~$ ',
+          customHandler: (cmd) => {
+            if (cmd.includes('4625')) return { out: 'src=185.220.101.4  fails=912  [BRUTE FORCE]\nsrc=10.0.0.12      fails=1' };
+            if (cmd.includes('block') && cmd.includes('185.220.101.4')) return { out: '[OK] Firewall rule qo‘shildi! FLAG{blue_team_soc_block}' };
+            if (cmd.includes('block')) return { out: 'Xato IP bloklandi!', diag: 'Avval 4625 logini tekshiring!' };
+            return null;
+          },
+          goalText: 'Topilgan FLAG{...} ni kiriting:',
+          expectedFlag: 'FLAG{blue_team_soc_block}',
+          failReasons: { 'wrongFlag': '4625 logini so‘rab, eng ko‘p xato qilgan IP ni bloklang.' }
+        }
+      },
+      {
+        id: 'm4-5', module: 4, num: 20, type: 'lesson', toolTag: 'python',
+        title: 'Python bilan Avtomatlashtirish', subtitle: 'Maxsus port-skaner va HTTP vositalar',
+        icon: 'code', xp: 200, diff: 'Pro',
+        theory: {
+          intro: 'Python skriptlari bilan istalgan tekshiruvni avtomatlashtirasiz.',
+          points: [
+            ['socket.connect_ex', '0 qaytarsa port ochiq.'],
+            ['requests.Session()', 'Cookie va auth headerlarni saqlash.'],
+            ['ThreadPoolExecutor', 'Skaner tezligini 10x oshirish.']
+          ],
+          blueTeam: 'Blue Team: Avtomatik skriptlarni CI/CD pipeline ga qo‘shing.'
+        },
+        walkthrough: {
+          type: 'terminal', title: 'Python skaner tuzilishi',
+          steps: [
+            { target: 'cmd', title: '1. socket', desc: 'TCP ulanish yaratish.' },
+            { target: 'perm', title: '2. connect_ex', desc: '0 = ochiq.' },
+            { target: 'flag', title: '3. Loop', desc: 'Barcha portlar bo‘ylab aylanish.' }
+          ]
+        },
+        lab: {
+          quiz: {
+            question: 'Python da ko‘plab portlarni parallel skanerlash uchun qaysi modul qulay?',
+            options: ['concurrent.futures', 'json', 'math', 'csv'],
+            correct: 0,
+            explain: 'concurrent.futures (ThreadPoolExecutor) bilan parallel tekshirish juda oson.'
+          }
+        }
+      },
+      {
+        id: 'ctf-4', module: 4, num: 21, type: 'ctf', toolTag: 'ctf',
+        title: 'FINAL BOSS: Qora Quti Operatsiyasi', subtitle: 'Recon → AD → SIEM Blue Team Patch',
+        icon: 'crown', xp: 850, diff: 'FINAL BOSS',
+        theory: {
+          intro: 'Yakuniy Master Sinov! Barcha 20 ta bosqichdagi ko‘nikmalarni bitta real operatsiyada sinaysiz.',
+          points: [
+            ['1. Recon', 'Yashirin domen va portlarni toping.'],
+            ['2. AD PrivEsc', 'Domain Admin ga chiqing.'],
+            ['3. SIEM Block', 'Hujumchi IP ni aniqlab patch qiling.']
+          ],
+          blueTeam: 'Haqiqiy Pro — hujumni ham, himoyani ham mukammal biladi!'
+        },
+        walkthrough: {
+          type: 'ctf', title: 'Full Kill Chain + Defense',
+          steps: [
+            { target: 's1', title: '1. Recon', desc: 'nmap -p- 10.10.200.1' },
+            { target: 's2', title: '2. AD PrivEsc', desc: 'Kerberoasting orqali DA oling.' },
+            { target: 's3', title: '3. Defense', desc: 'SIEM da IP ni bloklang.' }
+          ]
+        },
+        lab: {
+          prompt: 'Qora Quti operatsiyasi: 10.10.200.1 ni to‘liq tekshirib, Red + Blue zanjirini yoping.',
+          welcome: 'pro@FINAL-BOSS:~$ Nishon: 10.10.200.1',
+          customHandler: (cmd, ctx) => {
+            const c = cmd.trim();
+            if (c.includes('nmap') && c.includes('-p-') && c.includes('10.10.200.1')) { ctx.s1 = true; return { out: '88/tcp kerberos | 445/tcp smb\nDomain: CORP.CYBERPATH.LOCAL' }; }
+            if (c.includes('kerberoast') || c.includes('getuserspns')) {
+              if (!ctx.s1) return { out: 'Domen ma’lumoti yo‘q!', diag: 'Avval nmap -p- 10.10.200.1 bilan AD portlarini aniqlang.' };
+              ctx.s2 = true;
+              return { out: '[+] TGS hash cracked: svc_backup -> DomainAdmin!' };
+            }
+            if (c.includes('4625') || c.includes('siem')) {
+              if (!ctx.s2) return { out: 'Avval Domain Admin bosqichini bajaring.', diag: 'kerberoast bosqichi yakunlanmagan.' };
+              ctx.s3 = true;
+              return { out: 'SIEM Alert: anomalous DCSync from 198.51.100.77 — block kerak!' };
+            }
+            if (c.includes('block') && c.includes('198.51.100.77') && ctx.s3) {
+              return { out: 'FINAL FLAG: FLAG{cyberpath_uz_blackbox_master}' };
+            }
+            return null;
+          },
+          goalText: 'FINAL MASTER FLAG ni kiriting:',
+          expectedFlag: 'FLAG{cyberpath_uz_blackbox_master}',
+          failReasons: { 'wrongFlag': 'To‘liq zanjir: nmap -p- → kerberoast → siem (4625) → block 198.51.100.77.' }
+        }
+      }
+    ];
+
+    const BONUS_CTFS = [
+      {
+        id: 'bonus-crypto', title: 'Base64 → Hex → Reverse Sirli Xat', cost: 120, rewardXp: 160,
+        diff: 'Kripto • O‘rta', icon: 'binary',
+        desc: 'Uch qavatli kodlangan xabarni dekodlab, haqiqiy bayroqni chiqaring.',
+        challengeText: 'Hex satr: 3d3d414e5f74707972635f73756e6f62 (Avval Hex → ASCII, keyin matnni teskari o‘qing!)',
+        acceptRegex: /^FLAG\{bonus_crypt_NA\}$/i,
+        hint: 'Hex juftliklarini ASCII ga aylantirib teskari o‘qing: FLAG{bonus_crypt_NA}'
+      },
+      {
+        id: 'bonus-jwt', title: 'JWT Token Qalbakilashtirish', cost: 180, rewardXp: 240,
+        diff: 'Web • Qiyin', icon: 'key-round',
+        desc: 'Zaif alg:none JWT token payloadini tahlil qilib admin bayrog‘ini oling.',
+        challengeText: 'Payload (Base64): eyJ1c2VyIjoiZ3Vlc3QiLCJyb2xlIjoiYWRtaW5fYm9udXMifQ==\nFormat: FLAG{jwt_<role>}',
+        acceptRegex: /^FLAG\{jwt_admin_bonus\}$/,
+        hint: 'atob() bilan ochsangiz role: admin_bonus chiqadi.'
+      },
+      {
+        id: 'bonus-log', title: 'Forensics: Kim Saytni Buzdi?', cost: 200, rewardXp: 270,
+        diff: 'Blue Team • Qiyin', icon: 'file-search',
+        desc: 'Apache access log satrlari ichidan SQLi qilgan hujumchi IP sini toping.',
+        challengeText: '10.0.0.5 GET /home 200\n45.33.32.156 GET /items?id=1%27+UNION+SELECT+1,2,3-- 500\n10.0.0.9 POST /logout 302\nFormat: FLAG{<hujumchi_IP>}',
+        acceptRegex: /^FLAG\{45\.33\.32\.156\}$/,
+        hint: 'UNION SELECT payloadini yuborgan IP ga qarang.'
+      },
+      {
+        id: 'bonus-waf', title: 'Mini WAF Bypass (Juice-Style)', cost: 250, rewardXp: 340,
+        diff: 'Web Pro • Juda qiyin', icon: 'shield-off',
+        desc: 'WAF oddiy script teglarini bloklaydi. Muqobil XSS tegini toping.',
+        challengeText: 'Rasm yuklanmaganda onerror ishlatadigan mashhur HTML tegi?\nFormat: FLAG{<tag_nomi>}',
+        acceptRegex: /^FLAG\{(img|svg)\}$/i,
+        hint: 'img yoki svg tegi.'
+      },
+      {
+        id: 'bonus-cron', title: 'Linux Cron PrivEsc Topishmoq', cost: 280, rewardXp: 400,
+        diff: 'Linux Pro • Juda qiyin', icon: 'clock',
+        desc: 'Root nomidan har daqiqa ishlaydigan noto‘g‘ri ruxsatli skriptni aniqlang.',
+        challengeText: '* * * * * root /opt/cleanup.sh (-rwxrwxrwx)\nFormat: FLAG{privesc_cron}',
+        acceptRegex: /^FLAG\{privesc_cron\}$/i,
+        hint: 'FLAG{privesc_cron}'
+      }
+    ];
+
+    const GAME_COMMANDS = {
+      easy: [
+        'ls -la', 'pwd', 'whoami', 'id', 'cd /tmp', 'cat /etc/passwd',
+        'pip install', 'mkdir lab', 'chmod +x run.sh', 'ifconfig', 'ip a',
+        'ping -c 4', 'clear', 'history', 'uname -a', 'sudo su', 'curl -i',
+        'ssh root@10.10.10.1', 'git clone'
+      ],
+      medium: [
+        'nmap -sV 10.10.10.5', 'sudo nmap -p- 192.168.1.1', 'nc -lvnp 4444',
+        'grep -rn "password" .', 'find / -perm -u=s', 'msfconsole',
+        'pip install requests', 'python3 exploit.py', 'sudo -l',
+        'tcpdump -i eth0', 'iptables -A INPUT', 'wget http://10.10.14.2/a',
+        'base64 -d secret.txt', 'john rockyou.txt'
+      ],
+      pro: [
+        'sudo nmap 192.168.1.1 -sV -p-', 'nmap -sC -sV -oA scan 10.10.10.5',
+        'sqlmap -u "http://t/a?id=1" --dbs', 'hydra -l admin -P pass.txt ssh://10.0.0.1',
+        'curl -H "X-Auth: adm" http://10.10.10.5', 'hashcat -m 1000 hash.txt rockyou.txt',
+        'ssh -D 1080 user@10.10.10.5', 'python3 -m http.server 8000',
+        'find / -name "*.conf" 2>/dev/null', 'http.request.method == "POST"',
+        'use exploit/multi/handler'
+      ]
+    };
+
+    // =========================================================================
+    // STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'cyberpath_uz_v3_red';
+    let state = {
+      view: 'map', completed: [], purchasedBonus: [], completedBonus: [],
+      xpBalance: 0, xpTotal: 0, shields: 0, streak: 1, highScore: 0,
+      filter: 'all', soundOn: true,
+      activeNodeId: null, activeTab: 'theory', guideStep: 0,
+      termHistory: [], termCtx: {}, attemptsLeft: 3, lastDiag: ''
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cyberpath_uz_v2_pro');
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (Array.isArray(p.completed)) state.completed = p.completed;
+          if (Array.isArray(p.purchasedBonus)) state.purchasedBonus = p.purchasedBonus;
+          if (Array.isArray(p.completedBonus)) state.completedBonus = p.completedBonus;
+          if (typeof p.xpBalance === 'number') state.xpBalance = p.xpBalance;
+          if (typeof p.xpTotal === 'number') state.xpTotal = p.xpTotal;
+          if (typeof p.shields === 'number') state.shields = p.shields;
+          if (typeof p.streak === 'number') state.streak = p.streak;
+          if (typeof p.highScore === 'number') state.highScore = p.highScore;
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          completed: state.completed, purchasedBonus: state.purchasedBonus,
+          completedBonus: state.completedBonus, xpBalance: state.xpBalance,
+          xpTotal: state.xpTotal, shields: state.shields, streak: state.streak,
+          highScore: state.highScore
+        }));
+      } catch (e) {}
+    }
+
+    function isUnlocked(idx) { return idx === 0 || state.completed.includes(NODES[idx - 1].id); }
+    function isCompleted(id) { return state.completed.includes(id); }
+
+    function addXp(amount, label) {
+      state.xpBalance += amount; state.xpTotal += amount;
+      saveState(); renderHeader();
+      showToast(`+${amount} XP — ${label}`, 'success');
+    }
+    function completeNode(node) {
+      if (!isCompleted(node.id)) {
+        state.completed.push(node.id);
+        state.streak = Math.max(state.streak, state.completed.length);
+        addXp(node.xp, `"${node.title}" yopildi!`);
+      } else showToast(`"${node.title}" allaqachon yopilgan.`, 'info');
+      renderMap(); renderHeader();
+    }
+
+    let audioCtx = null;
+    function beep(freq = 600, dur = 0.06, type = 'sine', vol = 0.05) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq; g.gain.value = vol;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      const map = {
+        success: 'bg-emerald-950/95 text-emerald-200 border-emerald-500/50',
+        error: 'bg-rose-950/95 text-rose-200 border-rose-500/50',
+        info: 'bg-slate-900/95 text-slate-100 border-slate-700'
+      };
+      el.className = `fixed bottom-5 right-5 z-[70] max-w-sm px-4 py-3 rounded-2xl shadow-2xl border backdrop-blur-md text-xs sm:text-sm font-semibold modal-enter ${map[type] || map.info}`;
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+    }
+
+    // =========================================================================
+    // NAVIGATION & HEADER
+    // =========================================================================
+    function switchView(v) {
+      state.view = v;
+      ['map', 'games', 'shop'].forEach(n => document.getElementById(`view-${n}`).classList.toggle('hidden', n !== v));
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.getAttribute('data-view') === v;
+        btn.className = `nav-tab px-2.5 sm:px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${active ? 'bg-rose-600 text-white shadow-[0_0_12px_rgba(244,63,94,0.4)]' : 'text-slate-400 hover:text-white'}`;
+      });
+      if (v === 'games') { resizeGameCanvas(); drawGameFrame(); } else stopGameLoop();
+      if (v === 'shop') renderShop();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function renderHeader() {
+      document.getElementById('xpBalance').textContent = state.xpBalance;
+      document.getElementById('shopXpDisplay').textContent = `${state.xpBalance} XP`;
+      document.getElementById('shieldCountText').textContent = state.shields;
+      document.getElementById('streakCount').textContent = state.streak;
+      document.getElementById('doneCount').textContent = `${state.completed.length}/${NODES.length}`;
+      document.getElementById('overallBar').style.width = `${Math.round((state.completed.length / NODES.length) * 100)}%`;
+      document.getElementById('gameHigh').textContent = state.highScore;
+    }
+
+    // =========================================================================
+    // DARK NEON ISOMETRIC PLATFORM SVG
+    // =========================================================================
+    function buildPlatformSVG(status, isCtf) {
+      let topFill = '#0f172a', topStroke = '#334155', sideLeft = '#1e293b', sideRight = '#090d16', glow = '#64748b';
+      if (isCtf) {
+        if (status === 'done') { topFill = '#291c05'; topStroke = '#fbbf24'; sideLeft = '#b45309'; sideRight = '#78350f'; glow = '#fbbf24'; }
+        else if (status === 'active') { topFill = '#261306'; topStroke = '#f59e0b'; sideLeft = '#d97706'; sideRight = '#78350f'; glow = '#f59e0b'; }
+        else { topFill = '#120d0a'; topStroke = '#57534e'; sideLeft = '#292524'; sideRight = '#0c0a09'; glow = '#78716c'; }
+      } else if (status === 'done') {
+        topFill = '#05261e'; topStroke = '#10b981'; sideLeft = '#059669'; sideRight = '#064e3b'; glow = '#34d399';
+      } else if (status === 'active') {
+        topFill = '#1f0812'; topStroke = '#f43f5e'; sideLeft = '#be123c'; sideRight = '#881337'; glow = '#fb7185';
+      }
+      const w = isCtf ? 140 : 120, h = isCtf ? 96 : 84, cx = w / 2;
+      return `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible" aria-hidden="true">
+          <ellipse cx="${cx}" cy="${h - 8}" rx="${w * 0.36}" ry="${h * 0.14}" fill="rgba(0,0,0,0.55)" />
+          ${status === 'active' ? `<ellipse class="pulse-active" cx="${cx}" cy="${h * 0.56}" rx="${w * 0.45}" ry="${h * 0.25}" fill="none" stroke="${glow}" stroke-width="2.2" stroke-dasharray="6 5" />` : ''}
+          <polygon points="${cx},${h * 0.84} ${w * 0.12},${h * 0.56} ${w * 0.12},${h * 0.69} ${cx},${h * 0.96}" fill="${sideLeft}" />
+          <polygon points="${cx},${h * 0.84} ${w * 0.88},${h * 0.56} ${w * 0.88},${h * 0.69} ${cx},${h * 0.96}" fill="${sideRight}" />
+          <polygon points="${cx},${h * 0.28} ${w * 0.88},${h * 0.56} ${cx},${h * 0.84} ${w * 0.12},${h * 0.56}" fill="${topFill}" stroke="${topStroke}" stroke-width="2.2" stroke-linejoin="round" />
+          <polygon points="${cx},${h * 0.36} ${w * 0.78},${h * 0.56} ${cx},${h * 0.76} ${w * 0.22},${h * 0.56}" fill="none" stroke="${glow}" stroke-opacity="0.35" stroke-width="1.2" />
+          <circle cx="${cx + w * 0.24}" cy="${h * 0.76}" r="2.8" fill="${glow}" />
+        </svg>
+      `;
+    }
+
+    function renderMap() {
+      const container = document.getElementById('mapContainer');
+      const filtered = NODES.filter(n => {
+        if (state.filter === 'ctf') return n.type === 'ctf';
+        if (state.filter === 'tools') return ['nmap', 'burp', 'wireshark', 'msf'].includes(n.toolTag);
+        return true;
+      });
+      let html = '', lastMod = null;
+      filtered.forEach((node, idx) => {
+        const realIdx = NODES.findIndex(x => x.id === node.id);
+        const unlocked = isUnlocked(realIdx);
+        const done = isCompleted(node.id);
+        const status = done ? 'done' : (unlocked ? 'active' : 'locked');
+        const isCtf = node.type === 'ctf';
+
+        if (node.module !== lastMod) {
+          lastMod = node.module;
+          const mod = MODULES.find(m => m.id === node.module);
+          const mNodes = NODES.filter(x => x.module === mod.id);
+          const mDone = mNodes.filter(x => isCompleted(x.id)).length;
+          html += `
+            <div class="w-full max-w-lg ${idx > 0 ? 'mt-14' : 'mt-6'} mb-8 flex flex-col items-center text-center">
+              <div class="flex items-center gap-3 w-full">
+                <div class="flex-1 h-px bg-slate-800"></div>
+                <span class="px-4 py-1 rounded-full text-xs font-bold tracking-wide text-white shadow-lg border border-white/15" style="background:${mod.color}">${mod.label} • ${mod.level}</span>
+                <div class="flex-1 h-px bg-slate-800"></div>
+              </div>
+              <h2 class="text-lg sm:text-xl font-black text-white mt-2.5">${mod.title}</h2>
+              <span class="text-xs font-mono-code text-slate-400 mt-0.5">${mDone}/${mNodes.length} bosqich yakunlangan</span>
+            </div>
+          `;
+        }
+
+        let side = isCtf ? 'center' : (idx % 2 === 0 ? 'left' : 'right');
+        const prevSide = idx > 0 ? (filtered[idx - 1].type === 'ctf' ? 'center' : ((idx - 1) % 2 === 0 ? 'left' : 'right')) : 'center';
+        if (idx > 0 && filtered[idx - 1].module === node.module) {
+          const x1 = prevSide === 'left' ? 34 : (prevSide === 'right' ? 66 : 50);
+          const x2 = side === 'left' ? 34 : (side === 'right' ? 66 : 50);
+          html += `
+            <div class="w-full max-w-md h-10 -my-2 pointer-events-none">
+              <svg viewBox="0 0 100 40" preserveAspectRatio="none" class="w-full h-full">
+                <line x1="${x1}" y1="0" x2="${x2}" y2="40" stroke="${done || isCompleted(filtered[idx - 1].id) ? '#10b981' : (unlocked ? '#f43f5e' : '#334155')}" stroke-width="2.5" stroke-opacity="${unlocked ? '0.85' : '0.45'}" stroke-dasharray="${unlocked ? 'none' : '4 5'}" />
+              </svg>
+            </div>
+          `;
+        }
+
+        const iconColor = status === 'locked' ? 'text-slate-500' : (isCtf ? 'text-amber-400' : (status === 'done' ? 'text-emerald-400' : 'text-rose-400'));
+        const labelAlign = side === 'left' ? 'flex-row-reverse text-right sm:pr-6' : (side === 'right' ? 'flex-row text-left sm:pl-6' : 'flex-col text-center mt-1');
+        const rowPos = side === 'left' ? 'justify-start sm:pl-6' : (side === 'right' ? 'justify-end sm:pr-6' : 'justify-center');
+        const badge = isCtf
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold mb-1"><i data-lucide="trophy" class="w-3 h-3"></i> ${node.diff} • +${node.xp} XP</span>`
+          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-900/90 border border-slate-700/80 text-slate-300 font-mono-code text-[10px] font-semibold mb-1">${node.num}-bosqich • +${node.xp} XP</span>`;
+
+        html += `
+          <div class="w-full max-w-lg flex ${rowPos} my-1">
+            <button type="button" data-node-id="${node.id}" class="node-btn group flex items-center ${labelAlign} gap-3 sm:gap-4 max-w-[370px] focus:outline-none">
+              <div class="iso-node relative ${isCtf ? 'w-[128px] h-[90px] sm:w-[146px] sm:h-[102px]' : 'w-[106px] h-[76px] sm:w-[124px] sm:h-[86px]'} shrink-0 flex items-center justify-center">
+                ${buildPlatformSVG(status, isCtf)}
+                <div class="absolute inset-0 flex items-center justify-center -translate-y-3 ${status === 'active' ? 'float-icon' : ''}">
+                  <div class="${isCtf ? 'w-12 h-12 rounded-2xl bg-slate-950/95 shadow-lg border border-amber-500/50' : 'w-10 h-10 rounded-xl bg-slate-950/95 shadow-md border border-slate-700'} flex items-center justify-center">
+                    <i data-lucide="${status === 'locked' ? 'lock' : (status === 'done' ? 'check' : node.icon)}" class="${isCtf ? 'w-6 h-6' : 'w-5 h-5'} ${iconColor}"></i>
+                  </div>
+                </div>
+              </div>
+              <div class="min-w-0 ${side === 'center' ? 'max-w-xs' : ''} p-2.5 rounded-2xl glass border border-slate-800/80 group-hover:border-rose-500/40 transition">
+                ${badge}
+                <div class="text-sm sm:text-base font-extrabold leading-snug ${status === 'locked' ? 'text-slate-500' : 'text-white group-hover:text-rose-400'} transition">${node.title}</div>
+                <div class="text-[11px] sm:text-xs text-slate-400 mt-0.5 leading-snug">${node.subtitle}</div>
+              </div>
+            </button>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+      lucide.createIcons();
+
+      container.querySelectorAll('.node-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-node-id');
+          const idx = NODES.findIndex(x => x.id === id);
+          if (!isUnlocked(idx)) { showToast('Oldingi bosqichni muvaffaqiyatli yopmasdan bu dars ochilmaydi!', 'info'); return; }
+          openLesson(id);
+        });
+      });
+    }
+
+    // =========================================================================
+    // LESSON / HARD CTF MODAL
+    // =========================================================================
+    function openLesson(nodeId) {
+      state.activeNodeId = nodeId; state.activeTab = 'theory'; state.guideStep = 0; state.lastDiag = ''; state.termCtx = {};
+      const node = NODES.find(x => x.id === nodeId);
+      state.attemptsLeft = Math.min(5, 3 + (node.type === 'ctf' ? state.shields : 0));
+      state.termHistory = node.lab.welcome ? [node.lab.welcome] : [];
+      const modal = document.getElementById('lessonModal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      renderModal();
+    }
+    function closeModal() {
+      const modal = document.getElementById('lessonModal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+      state.activeNodeId = null;
+    }
+    function consumeLifeAndExplain(diagText) {
+      state.attemptsLeft = Math.max(0, state.attemptsLeft - 1);
+      state.lastDiag = diagText;
+      const card = document.getElementById('modalCard');
+      card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+      beep(190, 0.16, 'sawtooth', 0.08);
+      if (state.attemptsLeft === 0) showToast('Urinishlar tugadi! Xato tahlilini o‘qib qayta urinib ko‘ring.', 'error');
+      renderModal();
+    }
+
+    function renderModal() {
+      const node = NODES.find(x => x.id === state.activeNodeId);
+      if (!node) return;
+      const isCtf = node.type === 'ctf', done = isCompleted(node.id);
+
+      const badge = document.getElementById('modalBadge');
+      badge.className = `w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${isCtf ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' : 'bg-rose-500/20 text-rose-400 border border-rose-500/40'}`;
+      badge.innerHTML = `<i data-lucide="${node.icon}" class="w-5 h-5"></i>`;
+
+      document.getElementById('modalMeta').textContent = isCtf ? 'MAJBURIY BOSS CTF' : `MODUL ${node.module} • ${node.num}-BOSQICH`;
+      const diffEl = document.getElementById('modalDiff');
+      diffEl.textContent = node.diff;
+      diffEl.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${isCtf ? 'bg-amber-500/25 text-amber-300' : 'bg-slate-800 text-slate-300'}`;
+      document.getElementById('modalTitle').textContent = node.title;
+
+      const attEl = document.getElementById('modalAttempts');
+      if (state.activeTab === 'lab' && !done) {
+        attEl.classList.remove('hidden'); attEl.classList.add('flex');
+        attEl.innerHTML = `<i data-lucide="heart" class="w-3.5 h-3.5 fill-rose-500 text-rose-500"></i> <span>${state.attemptsLeft} jon</span>`;
+      } else { attEl.classList.add('hidden'); attEl.classList.remove('flex'); }
+
+      document.querySelectorAll('.lesson-tab').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === state.activeTab;
+        btn.className = `lesson-tab px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap flex items-center gap-1.5 ${active ? (isCtf ? 'border-amber-400 text-amber-300' : 'border-rose-500 text-rose-400') : 'border-transparent text-slate-400 hover:text-white'}`;
+      });
+
+      document.getElementById('modalReward').innerHTML = done
+        ? `<span class="inline-flex items-center gap-1 text-emerald-400"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Yakunlangan (+${node.xp} XP)</span>`
+        : `<span class="inline-flex items-center gap-1 text-amber-300"><i data-lucide="zap" class="w-4 h-4"></i> Mukofot: +${node.xp} XP</span>`;
+
+      const tabs = ['theory', 'guide', 'lab'], ti = tabs.indexOf(state.activeTab);
+      document.getElementById('prevTabBtn').style.visibility = ti === 0 ? 'hidden' : 'visible';
+      document.getElementById('nextTabBtn').textContent = ti < 2 ? 'Keyingi qadam →' : (done ? 'Yopish' : 'Keyingi dars');
+
+      const body = document.getElementById('modalBody');
+      if (state.activeTab === 'theory') {
+        body.innerHTML = `
+          <div class="space-y-4">
+            <p class="text-sm sm:text-base text-slate-200 leading-relaxed">${node.theory.intro}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${node.theory.points.map(([cmd, desc]) => `
+                <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800">
+                  <div class="font-mono-code text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 inline-block px-2 py-0.5 rounded-md mb-2 break-all">${cmd}</div>
+                  <p class="text-xs text-slate-300 leading-relaxed">${desc}</p>
+                </div>
+              `).join('')}
+            </div>
+            <div class="p-3.5 rounded-2xl bg-sky-950/50 border border-sky-500/30 flex items-start gap-2.5">
+              <i data-lucide="shield" class="w-4 h-4 text-sky-400 shrink-0 mt-0.5"></i>
+              <p class="text-xs sm:text-sm text-sky-200 leading-relaxed">${node.theory.blueTeam}</p>
+            </div>
+          </div>`;
+      } else if (state.activeTab === 'guide') {
+        body.innerHTML = renderGuideTab(node); bindGuideControls(node);
+      } else {
+        body.innerHTML = renderLabTab(node); bindLabControls(node);
+      }
+      lucide.createIcons();
+    }
+
+    function hl(active, target) {
+      return active === target ? 'ring-2 ring-rose-400 bg-rose-500/20 shadow-[0_0_20px_rgba(244,63,94,0.35)] relative' : 'border border-slate-800 opacity-75';
+    }
+    function arrowPin(active, target) {
+      return active === target ? `<span class="arrow-bounce inline-flex items-center gap-1 ml-2 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold align-middle shadow">← SHU YER</span>` : '';
+    }
+    function renderGuideTab(node) {
+      const steps = node.walkthrough.steps, cur = Math.min(state.guideStep, steps.length - 1), s = steps[cur];
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="text-sm sm:text-base font-bold text-white">${node.walkthrough.title}</h3>
+            <span class="text-xs font-mono-code font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-full">Qadam ${cur + 1} / ${steps.length}</span>
+          </div>
+          ${buildAnnotatedScreenshot(node.walkthrough.type, s.target)}
+          <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-rose-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">${cur + 1}</div>
+              <div>
+                <div class="font-bold text-sm text-rose-400">${s.title}</div>
+                <p class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed">${s.desc}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="guidePrevBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 disabled:opacity-40" ${cur === 0 ? 'disabled' : ''}>←</button>
+              <button type="button" id="guideNextBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">${cur === steps.length - 1 ? 'Amaliyotga o‘tish →' : 'Keyingi →'}</button>
+            </div>
+          </div>
+        </div>`;
+    }
+    function buildAnnotatedScreenshot(type, active) {
+      if (type === 'burp') return `
+        <div class="rounded-2xl overflow-hidden border border-slate-700 bg-[#0d111a] text-slate-200 font-mono-code text-xs">
+          <div class="px-3 py-2 bg-slate-900 border-b border-slate-800 flex items-center gap-2">
+            <span class="text-orange-400 font-bold mr-2">Burp Suite</span>
+            <span class="px-2 py-0.5 rounded ${hl(active, 'tab')}">Proxy</span>
+            <span class="px-2 py-0.5 text-slate-500">Repeater</span><span class="px-2 py-0.5 text-slate-500">Intruder</span>
+            ${arrowPin(active, 'tab')}
+          </div>
+          <div class="p-3.5 space-y-2.5">
+            <div><span class="px-2.5 py-1 rounded bg-slate-900 ${hl(active, 'intercept')}">Intercept is <strong class="text-emerald-400">ON</strong></span> ${arrowPin(active, 'intercept')}</div>
+            <div class="p-3 rounded-xl bg-black/70 border border-slate-800">
+              <div class="text-sky-400">POST /api/checkout HTTP/1.1</div>
+              <div class="mt-2 inline-block px-2 py-0.5 rounded ${hl(active, 'price')}">item_id=77&amp;<span class="text-amber-300 font-bold">price=500000</span></div>${arrowPin(active, 'price')}
+            </div>
+            <div class="inline-block px-3 py-1.5 rounded-lg bg-slate-900 ${hl(active, 'repeater')}">Send to Repeater (Ctrl+R) ${arrowPin(active, 'repeater')}</div>
+          </div>
+        </div>`;
+      if (type === 'wireshark') return `
+        <div class="rounded-2xl border border-slate-700 bg-[#060912] text-slate-200 font-mono-code text-xs p-3.5 space-y-2.5">
+          <div class="px-3 py-1.5 rounded-lg bg-emerald-950/60 text-emerald-300 ${hl(active, 'filter')}">Filter: http.request.method == "POST" ${arrowPin(active, 'filter')}</div>
+          <div class="px-3 py-2 rounded-lg bg-slate-900 ${hl(active, 'packet')}">#51  10.10.14.3  HTTP  POST /login ${arrowPin(active, 'packet')}</div>
+          <div class="px-3 py-2 rounded-lg bg-black/80 text-amber-300 ${hl(active, 'bytes')}">user=admin&amp;pass=... ${arrowPin(active, 'bytes')}</div>
+        </div>`;
+      if (type === 'nmap') return `
+        <div class="rounded-2xl border border-slate-700 bg-[#03060d] text-slate-200 font-mono-code text-xs p-3.5 space-y-2">
+          <div class="px-2 py-1 rounded ${hl(active, 'cmd')}"><span class="text-emerald-400">$</span> nmap -sV -p- &lt;TARGET&gt; ${arrowPin(active, 'cmd')}</div>
+          <div class="grid grid-cols-3 gap-2 pt-1 text-[11px]">
+            <div class="text-slate-500 font-bold">PORT</div>
+            <div class="px-1 rounded text-slate-400 font-bold ${hl(active, 'state')}">STATE ${arrowPin(active, 'state')}</div>
+            <div class="px-1 rounded text-slate-400 font-bold ${hl(active, 'service')}">VERSION ${arrowPin(active, 'service')}</div>
+            <div>22/tcp</div><div class="text-emerald-400">open</div><div>OpenSSH 8.9</div>
+          </div>
+        </div>`;
+      if (type === 'msf') return `
+        <div class="rounded-2xl border border-slate-700 bg-[#03060d] text-slate-200 font-mono-code text-xs p-3.5 space-y-2">
+          <div class="px-2 py-1 rounded ${hl(active, 'search')}">msf6 &gt; search &lt;xizmat&gt; ${arrowPin(active, 'search')}</div>
+          <div class="px-2 py-1 rounded ${hl(active, 'use')}">msf6 &gt; use &lt;raqam&gt; ${arrowPin(active, 'use')}</div>
+          <div class="px-2 py-1 rounded ${hl(active, 'set')}">msf6 &gt; set RHOSTS &lt;IP&gt; ${arrowPin(active, 'set')}</div>
+          <div class="px-2 py-1 rounded text-emerald-400 ${hl(active, 'run')}">msf6 &gt; exploit ${arrowPin(active, 'run')}</div>
+        </div>`;
+      if (type === 'network') return `
+        <div class="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-2 text-xs font-mono-code">
+          <div class="px-3 py-2 rounded-lg bg-slate-900 border ${hl(active, 'syn')}">1) Mijoz ───────► Server (SYN / Request) ${arrowPin(active, 'syn')}</div>
+          <div class="px-3 py-2 rounded-lg bg-slate-900 border ${hl(active, 'synack')}">2) Server ───────► Mijoz (SYN-ACK / Response) ${arrowPin(active, 'synack')}</div>
+          <div class="px-3 py-2 rounded-lg bg-slate-900 border ${hl(active, 'ack')}">3) Mijoz ───────► Server (ACK / Established) ${arrowPin(active, 'ack')}</div>
+        </div>`;
+      if (type === 'ctf') return `
+        <div class="rounded-2xl border border-amber-500/30 bg-amber-950/20 p-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-slate-950 border ${hl(active, 's1')}"><strong class="text-white">1. Recon</strong><div class="text-slate-400 mt-1">To‘liq skan &amp; enum</div>${arrowPin(active, 's1')}</div>
+          <div class="p-3 rounded-xl bg-slate-950 border ${hl(active, 's2')}"><strong class="text-white">2. Exploit</strong><div class="text-slate-400 mt-1">Zaifliklar zanjiri</div>${arrowPin(active, 's2')}</div>
+          <div class="p-3 rounded-xl bg-slate-950 border ${hl(active, 's3')}"><strong class="text-white">3. Flag &amp; Fix</strong><div class="text-slate-400 mt-1">Decode &amp; himoya</div>${arrowPin(active, 's3')}</div>
+        </div>`;
+      if (type === 'http') return `
+        <div class="rounded-2xl border border-slate-700 bg-[#03060d] text-slate-200 font-mono-code text-xs p-3.5 space-y-2">
+          <div class="px-2 py-1 rounded text-emerald-400 ${hl(active, 'status')}">HTTP/1.1 200 OK ${arrowPin(active, 'status')}</div>
+          <div class="px-2 py-1 rounded text-sky-300 ${hl(active, 'header')}">Headers (Cookie, X-Hint, CSP) ${arrowPin(active, 'header')}</div>
+          <div class="px-2 py-1 rounded text-slate-300 ${hl(active, 'body')}">Response Body (HTML / JSON) ${arrowPin(active, 'body')}</div>
+        </div>`;
+      return `
+        <div class="rounded-2xl border border-slate-700 bg-[#03060d] text-slate-200 font-mono-code text-xs p-3.5 space-y-2">
+          <div class="px-2 py-1 rounded ${hl(active, 'cmd')}">$ ls -la ${arrowPin(active, 'cmd')}</div>
+          <div class="px-2 py-1 rounded text-slate-300 ${hl(active, 'perm')}">-rw------- 1 kali kali 48 .secret ${arrowPin(active, 'perm')}</div>
+          <div class="px-2 py-1 rounded text-amber-300 ${hl(active, 'flag')}">$ cat .secret ${arrowPin(active, 'flag')}</div>
+        </div>`;
+    }
+
+    function bindGuideControls(node) {
+      const steps = node.walkthrough.steps;
+      const p = document.getElementById('guidePrevBtn'), n = document.getElementById('guideNextBtn');
+      if (p) p.addEventListener('click', () => { if (state.guideStep > 0) { state.guideStep--; renderModal(); } });
+      if (n) n.addEventListener('click', () => {
+        if (state.guideStep < steps.length - 1) { state.guideStep++; renderModal(); }
+        else { state.activeTab = 'lab'; renderModal(); }
+      });
+    }
+
+    function renderLabTab(node) {
+      const lab = node.lab;
+      if (!isCompleted(node.id) && state.attemptsLeft === 0) {
+        return `
+          <div class="p-6 rounded-2xl bg-rose-950/40 border border-rose-500/40 text-center space-y-3">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center">
+              <i data-lucide="skull" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-rose-300">CTF dan yiqildingiz! (XP berilmadi)</h3>
+            <p class="text-xs sm:text-sm text-rose-200 max-w-lg mx-auto leading-relaxed"><strong>Nima uchun:</strong> ${escapeHtml(state.lastDiag || 'Noto‘g‘ri buyruq yoki bayroq yuborildi.')}</p>
+            <button type="button" id="retryCtfBtn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold transition">Qaytadan urinish (3 jon) ↺</button>
+          </div>`;
+      }
+      const diagBanner = state.lastDiag
+        ? `<div class="p-3 rounded-xl bg-rose-950/50 border border-rose-500/40 text-xs text-rose-200 flex items-start gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-rose-400"></i><div><strong>Xato tahlili:</strong> ${escapeHtml(state.lastDiag)}</div></div>`
+        : '';
+
+      if (lab.quiz) return `
+        <div class="space-y-4">
+          ${diagBanner}
+          <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800">
+            <div class="text-[11px] font-mono-code font-bold uppercase text-emerald-400 mb-1">Amaliy Nazorat Savoli</div>
+            <p class="text-sm sm:text-base font-semibold text-white">${lab.quiz.question}</p>
+          </div>
+          <div class="grid grid-cols-1 gap-2">
+            ${lab.quiz.options.map((o, i) => `<button type="button" data-qopt="${i}" class="quiz-opt text-left px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-rose-500 hover:bg-rose-500/10 text-sm font-medium text-slate-200 transition">${String.fromCharCode(65 + i)}) ${o}</button>`).join('')}
+          </div>
+        </div>`;
+
+      if (lab.burpSim) return `
+        <div class="space-y-4">
+          ${diagBanner}
+          <div class="p-3 rounded-xl bg-amber-950/40 border border-amber-500/35 text-xs sm:text-sm text-amber-200"><strong>Topshiriq:</strong> ${lab.prompt}</div>
+          <div class="rounded-2xl overflow-hidden border border-slate-700 bg-[#03060d] text-slate-200 font-mono-code text-xs">
+            <div class="px-3 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+              <span class="text-orange-400 font-bold">Burp Intercept</span><span class="text-[10px] text-emerald-400">● INTERCEPT ON</span>
+            </div>
+            <div class="p-3.5">
+              <pre class="text-sky-300 whitespace-pre-wrap">${lab.burpSim.requestTemplate}</pre>
+              <label class="block text-[10px] text-slate-400 mt-2 mb-1">Request Body / Parametrlarni o‘zingiz tahrirlang:</label>
+              <input id="burpEditInput" type="text" value="${lab.burpSim.defaultBody}" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-amber-300 focus:outline-none focus:border-rose-500" />
+              <div class="mt-3 flex justify-end"><button id="burpForwardBtn" type="button" class="px-5 py-2 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold text-xs transition">Forward →</button></div>
+            </div>
+          </div>
+          <div id="burpResponse" class="hidden p-3.5 rounded-xl text-xs font-mono-code"></div>
+        </div>`;
+
+      return `
+        <div class="space-y-4">
+          ${diagBanner}
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm text-slate-300"><strong class="text-emerald-400">Missiya:</strong> ${lab.prompt}</div>
+          <div class="terminal-box p-3.5 space-y-2">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2 text-[11px] text-slate-500">
+              <span>Interactive Shell (tayyor javobsiz)</span><span>Base64: echo "SATR" | base64 -d</span>
+            </div>
+            <div id="termOutput" class="text-xs leading-relaxed whitespace-pre-wrap max-h-52 overflow-y-auto space-y-1">
+              ${state.termHistory.map(line => `<div class="${line.includes('FLAG{') ? 'text-amber-300 font-semibold' : (line.startsWith('[X]') ? 'text-rose-400' : 'text-emerald-200')}">${escapeHtml(line)}</div>`).join('')}
+            </div>
+            <form id="termForm" class="flex items-center gap-2 pt-2 border-t border-slate-800">
+              <span class="text-emerald-400 text-xs font-bold shrink-0">$</span>
+              <input id="termInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Buyruqni o‘zingiz yozing..." class="flex-1 bg-transparent text-xs text-white focus:outline-none placeholder:text-slate-600" />
+              <button type="submit" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Run</button>
+            </form>
+          </div>
+          <form id="flagForm" class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-800">
+            <input id="flagInput" type="text" autocomplete="off" placeholder="${lab.goalText || 'FLAG{...}'}" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-amber-300 text-xs sm:text-sm font-mono-code focus:outline-none focus:border-rose-500" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold transition shrink-0">Bayroqni tekshirish</button>
+          </form>
+        </div>`;
+    }
+
+    function bindLabControls(node) {
+      const retryBtn = document.getElementById('retryCtfBtn');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => {
+          state.attemptsLeft = Math.min(5, 3 + (node.type === 'ctf' ? state.shields : 0));
+          state.lastDiag = ''; state.termCtx = {};
+          state.termHistory = node.lab.welcome ? [node.lab.welcome] : [];
+          renderModal();
+        });
+        return;
+      }
+      const lab = node.lab;
+      if (lab.quiz) {
+        document.querySelectorAll('.quiz-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (Number(btn.getAttribute('data-qopt')) === lab.quiz.correct) {
+              state.lastDiag = ''; beep(720, 0.12, 'triangle', 0.08); completeNode(node); showToast('To‘g‘ri! ' + lab.quiz.explain, 'success'); renderModal();
+            } else consumeLifeAndExplain(`Tanlangan javob noto‘g‘ri. ${lab.quiz.explain}`);
+          });
+        });
+        return;
+      }
+      if (lab.burpSim) {
+        document.getElementById('burpForwardBtn').addEventListener('click', () => {
+          const val = document.getElementById('burpEditInput').value.trim();
+          const res = document.getElementById('burpResponse');
+          res.classList.remove('hidden');
+          if (lab.burpSim.checkFn(val)) {
+            state.lastDiag = ''; res.className = 'p-3.5 rounded-xl text-xs font-mono-code bg-emerald-950 text-emerald-300 border border-emerald-600';
+            res.textContent = `HTTP/1.1 200 OK\nServer qabul qildi! ${lab.burpSim.successFlag}`;
+            beep(750, 0.14, 'triangle', 0.08); completeNode(node);
+          } else consumeLifeAndExplain(lab.burpSim.failDiag);
+        });
+        return;
+      }
+      const termForm = document.getElementById('termForm');
+      if (termForm) {
+        termForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const raw = document.getElementById('termInput').value.trim();
+          if (!raw) return;
+          if (raw === 'clear') { state.termHistory = [lab.welcome || '']; renderModal(); return; }
+          state.termHistory.push(`$ ${raw}`);
+          if (raw === 'whoami') state.termHistory.push(state.termCtx.isRoot ? 'root' : 'kali');
+          else if (raw === 'pwd') state.termHistory.push('/home/kali/lab');
+          else if (raw === 'help') state.termHistory.push('Asosiy: ls, ls -la, cat, pwd, whoami, nmap, curl, grep, base64, clear.');
+          else if (lab.fs && raw === 'ls') {
+            state.termHistory.push(Object.keys(lab.fs).filter(k => !k.startsWith('.')).join('  ') || '(bo‘sh)');
+            if (lab.failReasons && lab.failReasons.ls) state.lastDiag = lab.failReasons.ls;
+          } else if (lab.fs && ['ls -la', 'ls -a', 'ls -al'].includes(raw)) state.termHistory.push(Object.keys(lab.fs).join('  '));
+          else if (lab.fs && raw.startsWith('cat ')) {
+            const fn = raw.slice(4).trim();
+            state.termHistory.push(lab.fs[fn] || `cat: ${fn}: Fayl topilmadi`);
+          } else if (raw.includes('base64') && (raw.includes('-d') || raw.includes('--decode'))) {
+            const m = raw.match(/([A-Za-z0-9+/]{12,}={0,2})/);
+            let handled = false;
+            if (lab.customHandler) { const r = lab.customHandler(raw, state.termCtx); if (r && r.out) { state.termHistory.push(r.out); handled = true; } }
+            if (!handled && m) { try { state.termHistory.push(atob(m[1])); } catch (err) { state.termHistory.push('[X] Base64 xato.'); } }
+            else if (!handled) state.termHistory.push('[X] Base64 satr topilmadi.');
+          } else if (lab.customHandler) {
+            const res = lab.customHandler(raw, state.termCtx);
+            if (res) { if (res.out) state.termHistory.push(res.out); if (res.diag) state.lastDiag = res.diag; }
+            else state.termHistory.push(`[X] Natija bermadi: "${raw}"`);
+          } else state.termHistory.push(`bash: ${raw.split(' ')[0]}: natija bermadi.`);
+          renderModal();
+          const out = document.getElementById('termOutput'); if (out) out.scrollTop = out.scrollHeight;
+          const inp = document.getElementById('termInput'); if (inp) inp.focus();
+        });
+      }
+      const flagForm = document.getElementById('flagForm');
+      if (flagForm) {
+        flagForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const sub = document.getElementById('flagInput').value.trim();
+          if (sub === lab.expectedFlag) { state.lastDiag = ''; beep(780, 0.16, 'triangle', 0.09); completeNode(node); renderModal(); }
+          else consumeLifeAndExplain((lab.failReasons && lab.failReasons.wrongFlag) || 'Kiritilgan bayroq noto‘g‘ri!');
+        });
+      }
+    }
+
+    // =========================================================================
+    // BONUS CTF STORE
+    // =========================================================================
+    function renderShop() {
+      const grid = document.getElementById('bonusShopGrid');
+      grid.innerHTML = BONUS_CTFS.map(item => {
+        const bought = state.purchasedBonus.includes(item.id);
+        const solved = state.completedBonus.includes(item.id);
+        return `
+          <div class="glass rounded-3xl p-5 border ${solved ? 'border-emerald-500/50 bg-emerald-950/20' : (bought ? 'border-rose-500/40' : 'border-slate-800')} flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-11 h-11 rounded-2xl ${solved ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'} flex items-center justify-center shrink-0">
+                  <i data-lucide="${solved ? 'check' : item.icon}" class="w-5 h-5"></i>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-mono-code font-bold bg-slate-900 border border-slate-700 text-slate-300">${item.diff}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-white mt-3">${item.title}</h3>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">${item.desc}</p>
+              ${bought ? `<div class="mt-3 p-3 rounded-xl bg-black/80 border border-emerald-500/30 text-emerald-300 font-mono-code text-[11px] whitespace-pre-wrap break-all leading-relaxed">${escapeHtml(item.challengeText)}</div>` : ''}
+            </div>
+            <div>
+              ${solved ? `<div class="text-xs font-bold text-emerald-400 flex items-center gap-1.5"><i data-lucide="trophy" class="w-4 h-4"></i> Yopildi (+${item.rewardXp} XP)</div>`
+              : bought ? `<form data-bonus-id="${item.id}" class="bonus-flag-form flex gap-2"><input type="text" placeholder="FLAG{...}" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-amber-300 text-xs font-mono-code focus:outline-none focus:border-rose-500" /><button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0">Tekshir</button></form>`
+              : `<div class="flex items-center justify-between gap-2"><span class="text-xs text-slate-400">Mukofot: <strong class="text-emerald-400">+${item.rewardXp} XP</strong></span><button type="button" data-buy-id="${item.id}" class="buy-bonus-btn px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition">Ochish • ${item.cost} XP</button></div>`}
+            </div>
+          </div>`;
+      }).join('');
+      lucide.createIcons();
+
+      grid.querySelectorAll('.buy-bonus-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = BONUS_CTFS.find(b => b.id === btn.getAttribute('data-buy-id'));
+          if (state.xpBalance < item.cost) { showToast(`XP yetarli emas! Yana ${item.cost - state.xpBalance} XP kerak.`, 'error'); return; }
+          state.xpBalance -= item.cost; state.purchasedBonus.push(item.id);
+          saveState(); renderHeader(); renderShop(); beep(680, 0.12, 'triangle', 0.08);
+          showToast(`"${item.title}" ochildi!`, 'success');
+        });
+      });
+      grid.querySelectorAll('.bonus-flag-form').forEach(form => {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const item = BONUS_CTFS.find(b => b.id === form.getAttribute('data-bonus-id'));
+          if (item.acceptRegex.test(form.querySelector('input').value.trim())) {
+            state.completedBonus.push(item.id); addXp(item.rewardXp, `Bonus CTF "${item.title}" yopildi!`); renderShop();
+          } else { beep(180, 0.15, 'sawtooth', 0.08); showToast(`Noto‘g‘ri! Maslahat: ${item.hint}`, 'error'); }
+        });
+      });
+    }
+
+    // =========================================================================
+    // SLOWER, SMOOTHER TYPING GAME (Terminal Yomg'iri)
+    // =========================================================================
+    const game = {
+      running: false, diff: 'easy', raf: null, lastTime: 0, spawnTimer: 0,
+      words: [], particles: [], score: 0, combo: 1, lives: 3,
+      typedChars: 0, correctChars: 0, completedWords: 0, startTime: 0
+    };
+    const canvas = document.getElementById('typingCanvas'), ctx = canvas.getContext('2d');
+
+    function resizeGameCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(260, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function getCanvasDims() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      return { w: rect.width || 700, h: rect.height || 380 };
+    }
+    function spawnWord() {
+      const { w } = getCanvasDims(), pool = GAME_COMMANDS[game.diff];
+      const text = pool[Math.floor(Math.random() * pool.length)];
+      ctx.font = '600 14px "JetBrains Mono", monospace';
+      const tw = ctx.measureText(text).width + 26;
+      const x = Math.max(16, Math.min(w - tw - 16, Math.random() * (w - tw)));
+      // SIGNIFICANTLY SLOWER speeds as requested!
+      const speedBase = game.diff === 'easy' ? 14 : (game.diff === 'medium' ? 20 : 27);
+      game.words.push({ text, x, y: -26, speed: speedBase + Math.random() * 6 + Math.min(10, game.score / 80), w: tw });
+    }
+    function spawnBurst(x, y, color) {
+      for (let i = 0; i < 12; i++) game.particles.push({ x, y, vx: (Math.random() - 0.5) * 180, vy: (Math.random() - 0.5) * 160, life: 0.45, color });
+    }
+    function updateGameHud() {
+      document.getElementById('gameScore').textContent = game.score;
+      document.getElementById('gameCombo').textContent = `x${game.combo}`;
+      const mins = Math.max(0.05, (performance.now() - game.startTime) / 60000);
+      document.getElementById('gameWpm').textContent = game.running ? Math.round((game.correctChars / 5) / mins) : 0;
+      document.getElementById('gameAcc').textContent = `${game.typedChars === 0 ? 100 : Math.max(0, Math.round((game.correctChars / game.typedChars) * 100))}%`;
+      document.getElementById('gameLives').innerHTML = [0, 1, 2].map(i => `<i data-lucide="shield" class="w-4 h-4 ${i < game.lives ? 'fill-rose-500 text-rose-500' : 'text-slate-700'}"></i>`).join('');
+      lucide.createIcons();
+    }
+    function roundRect(c, x, y, w, h, r) {
+      c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+    }
+    function drawGameFrame() {
+      const { w, h } = getCanvasDims();
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(34,197,94,0.08)'; ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 44) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 44) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      const floorY = h - 18;
+      ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(w, floorY); ctx.stroke(); ctx.setLineDash([]);
+
+      const typed = (document.getElementById('gameTypingInput').value || '').trimStart();
+      ctx.font = '600 13.5px "JetBrains Mono", monospace';
+      game.words.forEach(item => {
+        const isMatch = typed.length > 0 && item.text.startsWith(typed);
+        const danger = item.y > floorY - 85;
+        ctx.fillStyle = isMatch ? 'rgba(34, 197, 94, 0.25)' : (danger ? 'rgba(244, 63, 94, 0.25)' : 'rgba(9, 13, 24, 0.92)');
+        ctx.strokeStyle = isMatch ? '#4ade80' : (danger ? '#fb7185' : '#334155');
+        ctx.lineWidth = isMatch ? 2 : 1.2;
+        roundRect(ctx, item.x, item.y, item.w, 32, 9); ctx.fill(); ctx.stroke();
+
+        if (isMatch) {
+          ctx.fillStyle = '#4ade80'; ctx.fillText(typed, item.x + 12, item.y + 20.5);
+          const pw = ctx.measureText(typed).width;
+          ctx.fillStyle = '#f8fafc'; ctx.fillText(item.text.slice(typed.length), item.x + 12 + pw, item.y + 20.5);
+        } else {
+          ctx.fillStyle = danger ? '#fecdd3' : '#e2e8f0';
+          ctx.fillText(item.text, item.x + 12, item.y + 20.5);
+        }
+      });
+      game.particles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.life * 2); ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+    function gameLoop(ts) {
+      if (!game.running) return;
+      const dt = Math.min(0.05, (ts - game.lastTime) / 1000); game.lastTime = ts;
+      const { h } = getCanvasDims(), floorY = h - 42;
+      game.spawnTimer -= dt;
+      // Gentler spawn intervals so screen stays readable
+      const interval = game.diff === 'easy' ? 4.2 : (game.diff === 'medium' ? 3.5 : 2.9);
+      if (game.spawnTimer <= 0 && game.words.length < 5) { spawnWord(); game.spawnTimer = interval; }
+
+      for (let i = game.words.length - 1; i >= 0; i--) {
+        const w = game.words[i]; w.y += w.speed * dt;
+        if (w.y > floorY) {
+          game.words.splice(i, 1); game.lives--; game.combo = 1;
+          beep(150, 0.2, 'sawtooth', 0.09); spawnBurst(w.x + w.w / 2, floorY + 20, '#f43f5e');
+          updateGameHud(); if (game.lives <= 0) { endGame(); return; }
+        }
+      }
+      for (let i = game.particles.length - 1; i >= 0; i--) {
+        const p = game.particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        if (p.life <= 0) game.particles.splice(i, 1);
+      }
+      drawGameFrame(); updateGameHud();
+      game.raf = requestAnimationFrame(gameLoop);
+    }
+    function startGame() {
+      stopGameLoop(); resizeGameCanvas();
+      game.running = true; game.words = []; game.particles = []; game.score = 0; game.combo = 1;
+      game.lives = 3; game.typedChars = 0; game.correctChars = 0; game.completedWords = 0;
+      game.spawnTimer = 0.25; game.startTime = performance.now(); game.lastTime = game.startTime;
+      const inp = document.getElementById('gameTypingInput'); inp.disabled = false; inp.value = ''; inp.focus();
+      document.getElementById('gameOverlay').classList.add('hidden');
+      document.getElementById('gameStartBtn').textContent = 'Qayta ↺';
+      updateGameHud(); game.raf = requestAnimationFrame(gameLoop);
+    }
+    function stopGameLoop() { game.running = false; if (game.raf) { cancelAnimationFrame(game.raf); game.raf = null; } }
+    function endGame() {
+      stopGameLoop(); document.getElementById('gameTypingInput').disabled = true;
+      const earnedXp = Math.floor(game.score / 10);
+      if (game.score > state.highScore) state.highScore = game.score;
+      if (earnedXp > 0) addXp(earnedXp, `Terminal Yomg‘iri (${game.score} ball)!`); else saveState();
+      renderHeader();
+      document.getElementById('gameOverlayTitle').textContent = `O‘yin tugadi! Ball: ${game.score}`;
+      document.getElementById('gameOverlaySub').textContent = `${game.completedWords} ta buyruq yozdingiz • Mukofot: +${earnedXp} XP.`;
+      document.getElementById('gameOverlayStartBtn').textContent = 'Yana o‘ynash ▶';
+      document.getElementById('gameOverlay').classList.remove('hidden');
+      drawGameFrame();
+    }
+
+    // =========================================================================
+    // INIT & EVENTS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState(); renderHeader(); renderMap(); switchView('map');
+
+      document.querySelectorAll('.nav-tab, .nav-brand').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
+      });
+      document.querySelectorAll('[data-footer-view]').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.getAttribute('data-footer-view')));
+      });
+      document.getElementById('heroStartBtn').addEventListener('click', () => {
+        document.getElementById('mapAnchor').scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('heroGameBtn').addEventListener('click', () => switchView('games'));
+      document.getElementById('heroShopBtn').addEventListener('click', () => switchView('shop'));
+      document.getElementById('goShopFromGameBtn').addEventListener('click', () => switchView('shop'));
+
+      document.getElementById('spiderToggleBtn').addEventListener('click', () => {
+        const on = window.__toggleSpider();
+        showToast(on ? 'Qizil kiber-o‘rgimchak ovni boshladi!' : 'O‘rgimchak animatsiyasi to‘xtatildi.', 'info');
+      });
+
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.getAttribute('data-filter');
+          document.querySelectorAll('.filter-pill').forEach(b => {
+            const act = b.getAttribute('data-filter') === state.filter;
+            b.className = `filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold transition whitespace-nowrap ${act ? 'bg-rose-600 text-white shadow-[0_0_12px_rgba(244,63,94,0.4)]' : 'bg-slate-900/80 border border-slate-700 text-slate-300 hover:border-slate-500'}`;
+          });
+          renderMap();
+        });
+      });
+
+      document.getElementById('buyShieldBtn').addEventListener('click', () => {
+        if (state.xpBalance < 90) { showToast('XP yetarli emas! Qalqon narxi 90 XP.', 'error'); return; }
+        state.xpBalance -= 90; state.shields += 2; saveState(); renderHeader();
+        showToast('+2 ta Jon Qalqoni qo‘shildi!', 'success');
+      });
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('lessonModal').addEventListener('click', (e) => { if (e.target.id === 'lessonModal') closeModal(); });
+      document.querySelectorAll('.lesson-tab').forEach(btn => {
+        btn.addEventListener('click', () => { state.activeTab = btn.getAttribute('data-tab'); renderModal(); });
+      });
+      document.getElementById('prevTabBtn').addEventListener('click', () => {
+        const t = ['theory', 'guide', 'lab'], i = t.indexOf(state.activeTab);
+        if (i > 0) { state.activeTab = t[i - 1]; renderModal(); }
+      });
+      document.getElementById('nextTabBtn').addEventListener('click', () => {
+        const t = ['theory', 'guide', 'lab'], i = t.indexOf(state.activeTab);
+        if (i < 2) { state.activeTab = t[i + 1]; renderModal(); }
+        else {
+          const ci = NODES.findIndex(x => x.id === state.activeNodeId);
+          closeModal();
+          if (ci >= 0 && ci + 1 < NODES.length && isUnlocked(ci + 1)) openLesson(NODES[ci + 1].id);
+        }
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        const m = document.getElementById('confirmResetModal'); m.classList.remove('hidden'); m.classList.add('flex');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        const m = document.getElementById('confirmResetModal'); m.classList.add('hidden'); m.classList.remove('flex');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state.completed = []; state.purchasedBonus = []; state.completedBonus = [];
+        state.xpBalance = 0; state.xpTotal = 0; state.shields = 0; state.streak = 1; state.highScore = 0;
+        saveState(); renderHeader(); renderMap(); renderShop();
+        const m = document.getElementById('confirmResetModal'); m.classList.add('hidden'); m.classList.remove('flex');
+        showToast('Barcha progress tiklandi.', 'info');
+      });
+
+      document.getElementById('gameStartBtn').addEventListener('click', startGame);
+      document.getElementById('gameOverlayStartBtn').addEventListener('click', startGame);
+      document.getElementById('gameClearInputBtn').addEventListener('click', () => {
+        const inp = document.getElementById('gameTypingInput'); inp.value = ''; inp.focus();
+      });
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        document.getElementById('soundToggleBtn').innerHTML = `<i data-lucide="${state.soundOn ? 'volume-2' : 'volume-x'}" class="w-4 h-4 text-emerald-400"></i><span>Ovoz: ${state.soundOn ? 'Yoqilgan' : 'O‘chiq'}</span>`;
+        lucide.createIcons();
+      });
+      document.querySelectorAll('.game-diff').forEach(btn => {
+        btn.addEventListener('click', () => {
+          game.diff = btn.getAttribute('data-diff');
+          document.querySelectorAll('.game-diff').forEach(b => {
+            const act = b.getAttribute('data-diff') === game.diff;
+            b.className = `game-diff px-3 py-1 rounded-lg text-[11px] font-bold transition ${act ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`;
+          });
+          if (game.running) startGame();
+        });
+      });
+      document.getElementById('gameTypingInput').addEventListener('input', (e) => {
+        if (!game.running) return;
+        const val = e.target.value; game.typedChars++;
+        const matchIdx = game.words.findIndex(w => w.text === val);
+        if (game.words.some(w => w.text.startsWith(val))) { game.correctChars++; beep(520, 0.03, 'sine', 0.03); }
+        if (matchIdx !== -1) {
+          const hit = game.words[matchIdx]; game.words.splice(matchIdx, 1);
+          game.score += (10 + hit.text.length) * game.combo;
+          game.combo = Math.min(8, game.combo + 1); game.completedWords++;
+          spawnBurst(hit.x + hit.w / 2, hit.y + 15, '#4ade80');
+          beep(820, 0.09, 'triangle', 0.07);
+          e.target.value = ''; updateGameHud();
+        }
+      });
+
+      window.addEventListener('resize', () => { if (state.view === 'games') { resizeGameCanvas(); drawGameFrame(); } });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+    });
+  </script>
+</body>
+</html>
